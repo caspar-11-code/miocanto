@@ -103,6 +103,18 @@ def jpeg_size(p: Path) -> tuple[int, int]:
     return int.from_bytes(b[i + 7:i + 9], "big"), int.from_bytes(b[i + 5:i + 7], "big")
 
 
+def data_block(lang: str, description: str) -> str:
+    """Opis programu dla wyszukiwarek i asystentów AI (JSON-LD). Tylko to, co widać też na stronie."""
+    setup = f"{REPO}/releases/download/v{VERSION}/{SETUP}"
+    data = {"@context": "https://schema.org", "@type": "SoftwareApplication", "name": APP_NAME, "url": SITE + ("pl/" if lang == "pl" else ""),
+            "description": description.replace("\u00ad", "").replace("\u00a0", " "), "applicationCategory": "MultimediaApplication",
+            "operatingSystem": "Windows 10, Windows 11", "softwareVersion": VERSION.replace("-", " "), "downloadUrl": setup, "inLanguage": ["en", "pl"],
+            "license": "https://polyformproject.org/licenses/noncommercial/1.0.0", "sameAs": REPO, "screenshot": f"{SITE}demo/{lang}/window.jpg",
+            "offers": {"@type": "Offer", "price": "0", "priceCurrency": "PLN", "category": "Free for noncommercial use"},
+            "publisher": {"@type": "Organization", "name": "Games Theory", "url": "https://gamestheory.org/"}}
+    return '<script type="application/ld+json">\n' + json.dumps(data, ensure_ascii=False, indent=1).replace("<", "\\u003c") + "\n</script>"
+
+
 def build(lang: str, text: dict) -> None:
     js, facts, files = demo_js(lang, text)
     out = DIST / "demo" / lang
@@ -134,7 +146,7 @@ def build(lang: str, text: dict) -> None:
                   c_topics="".join(f"<option>{e(a)}</option>" for a in text["c_topics"]),
                   url=SITE + ("pl/" if lang == "pl" else ""), url_en=SITE, url_pl=SITE + "pl/", mail_user=MAIL[0], mail_host=MAIL[1],
                   locale="pl_PL" if lang == "pl" else "en_US", locale_other="en_US" if lang == "pl" else "pl_PL",
-                  og=f"{SITE}og-{lang}.png",
+                  og=f"{SITE}og-{lang}.png", data=data_block(lang, html.unescape(text["meta"])),
                   get_steps="".join(f"<li><b>{e(a)}</b>{e(b)}</li>" for a, b in text["get_steps"]),
                   repo=REPO, setup=f"{REPO}/releases/download/v{VERSION}/{SETUP}", version=VERSION.replace("-", " "),
                   setup_size=f"{round((HERE.parent / 'wydanie' / SETUP).stat().st_size / 1e6)} MB")
