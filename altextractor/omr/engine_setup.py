@@ -7,6 +7,7 @@ from __future__ import annotations
 import os
 import re
 import shutil
+import ssl
 import subprocess
 import sys
 import threading
@@ -43,6 +44,18 @@ def _add_runtime(tools: Path) -> None:
         for d in dlls:
             if not (py.parent / d.name).exists():
                 shutil.copyfile(d, py.parent / d.name)
+
+
+def _ca_bundle(folder: Path, site: Path) -> Path:
+    """Certyfikaty zaufane w Windows razem z listą, którą ma czytnik (certifi). Antywirusy takie jak AVG i Avast przeglądają
+    połączenia i podstawiają własny certyfikat: Windows mu ufa, a sam Python nie, więc pobieranie modeli by się nie udało."""
+    own = site / "certifi" / "cacert.pem"
+    pem = [own.read_text(encoding="utf-8")] if own.exists() else []
+    pem += [ssl.DER_cert_to_PEM_cert(c) for c in ssl.create_default_context().get_ca_certs(True)]
+    folder.mkdir(parents=True, exist_ok=True)
+    out = folder / "certyfikaty.pem"
+    out.write_text("\n".join(pem), encoding="utf-8")
+    return out
 
 
 def _run(args: list, env: dict, cancelled: Callable[[], bool], on_line: Callable[[str], None]) -> None:
@@ -84,7 +97,7 @@ def install_homr(progress: Callable[[int, str], None] = lambda p, t: None,
     dst, cache = tools / "omr" / "homr", tools / "_cache" / "uv_homr"
     env = {**os.environ, "UV_CACHE_DIR": str(cache), "UV_PYTHON_INSTALL_DIR": str(tools / "python"),
            "UV_PYTHON_PREFERENCE": "only-managed", "UV_LINK_MODE": "copy", "UV_NO_MODIFY_PATH": "1",
-           "UV_PYTHON_BIN_DIR": str(tools / "python" / "bin"), "UV_NO_CONFIG": "1", "PYTHONUTF8": "1",
+           "UV_PYTHON_BIN_DIR": str(tools / "python" / "bin"), "UV_NO_CONFIG": "1", "UV_SYSTEM_CERTS": "1", "PYTHONUTF8": "1",
            "PYTHONIOENCODING": "utf-8"}
     for k in ("PYTHONHOME", "PYTHONPATH", "VIRTUAL_ENV", "UV_INDEX_URL", "UV_EXTRA_INDEX_URL"):
         env.pop(k, None)
@@ -110,7 +123,16 @@ def install_homr(progress: Callable[[int, str], None] = lambda p, t: None,
         _run([uv, "pip", "install", "--python", py, f"homr[{'cuda' if gpu else 'cpu'}]=={HOMR_VERSION}"], env,
              cancelled, lambda s: progress(25, "Pobieranie dodatku (2 z 2)…"))
         progress(55, "Pobieranie modeli do odczytu nut…")
-        _run([dst / "Scripts" / "homr.exe", "--init"], env, cancelled, weights)
+        env["REQUESTS_CA_BUNDLE"] = str(_ca_bundle(cache, dst / "Lib" / "site-packages"))
+        for left in (2, 1, 0):                 # modele już pobrane zostają, więc ponowna próba kończy resztę
+            try:
+                _run([dst / "Scripts" / "homr.exe", "--init"], env, cancelled, weights)
+                break
+            except SetupError:
+                if cancelled() or not left:
+                    raise
+                models["n"] = 0
+                time.sleep(3)
     except BaseException:
         if not existed:
             shutil.rmtree(dst, ignore_errors=True)

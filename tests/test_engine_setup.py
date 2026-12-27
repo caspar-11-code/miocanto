@@ -50,8 +50,39 @@ def test_install_steps_and_progress(tools, monkeypatch):
     assert all(str(tools) in calls[0][2][k] for k in ("UV_CACHE_DIR", "UV_PYTHON_INSTALL_DIR"))
 
 
+def test_trusts_windows_certificates(tools):
+    """AVG i Avast podstawiają własny certyfikat, któremu ufa Windows, a lista Pythona go nie zna."""
+    import ssl
+    site = tools / "site"
+    (site / "certifi").mkdir(parents=True)
+    (site / "certifi" / "cacert.pem").write_text("# lista czytnika\n", encoding="utf-8")
+    p = es._ca_bundle(tools / "_cache", site)
+    assert p.read_text(encoding="utf-8").startswith("# lista czytnika")
+    ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
+    ctx.load_verify_locations(p)
+    assert set(ssl.create_default_context().get_ca_certs(True)) <= set(ctx.get_ca_certs(True))
+
+
+def test_retries_models(tools, monkeypatch):
+    monkeypatch.setattr(es.time, "sleep", lambda s: None)
+    run, calls = fake_run(tools)
+    tries = []
+
+    def flaky(args, env, cancelled, on_line):
+        run(args, env, cancelled, on_line)
+        if "--init" in args:
+            assert env["REQUESTS_CA_BUNDLE"].endswith(".pem")
+            tries.append(1)
+            if len(tries) < 3:
+                raise es.SetupError("zerwane połączenie")
+    monkeypatch.setattr(es, "_run", flaky)
+    es.install_homr()
+    assert len(tries) == 3 and (tools / "omr" / "homr").exists()
+
+
 @pytest.mark.parametrize("step", ["pip", "init"])
 def test_failure_leaves_no_half_engine(tools, monkeypatch, step):
+    monkeypatch.setattr(es.time, "sleep", lambda s: None)
     monkeypatch.setattr(es, "_run", fake_run(tools, fail_at=step)[0])
     with pytest.raises(es.SetupError):
         es.install_homr()
