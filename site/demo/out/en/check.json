@@ -1,0 +1,77 @@
+{
+ "measure": 9,
+ "voices": {
+  "A": {
+   "4": {
+    "flags": [],
+    "svg": "check_A_ok.svg"
+   },
+   "4.": {
+    "flags": [
+     "the measure adds up to 7/8 instead of 6/8"
+    ],
+    "svg": "check_A_long.svg"
+   },
+   "8": {
+    "flags": [
+     "the measure adds up to 5/8 instead of 6/8"
+    ],
+    "svg": "check_A_short.svg"
+   }
+  },
+  "B": {
+   "4": {
+    "flags": [],
+    "svg": "check_B_ok.svg"
+   },
+   "4.": {
+    "flags": [
+     "the measure adds up to 7/8 instead of 6/8"
+    ],
+    "svg": "check_B_long.svg"
+   },
+   "8": {
+    "flags": [
+     "the measure adds up to 5/8 instead of 6/8"
+    ],
+    "svg": "check_B_short.svg"
+   }
+  },
+  "S": {
+   "4": {
+    "flags": [],
+    "svg": "check_S_ok.svg"
+   },
+   "4.": {
+    "flags": [
+     "the measure adds up to 7/8 instead of 6/8"
+    ],
+    "svg": "check_S_long.svg"
+   },
+   "8": {
+    "flags": [
+     "the measure adds up to 5/8 instead of 6/8"
+    ],
+    "svg": "check_S_short.svg"
+   }
+  },
+  "T": {
+   "4": {
+    "flags": [],
+    "svg": "check_T_ok.svg"
+   },
+   "4.": {
+    "flags": [
+     "the measure adds up to 7/8 instead of 6/8"
+    ],
+    "svg": "check_T_long.svg"
+   },
+   "8": {
+    "flags": [
+     "the measure adds up to 5/8 instead of 6/8"
+    ],
+    "svg": "check_T_short.svg"
+   }
+  }
+ }
+}

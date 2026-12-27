@@ -1,0 +1,82 @@
+{
+ "sounds": {
+  "choir": "sound_choir.mp3",
+  "flute": "sound_flute.mp3",
+  "oohs": "sound_oohs.mp3",
+  "organ": "sound_organ.mp3",
+  "piano": "sound_piano.mp3",
+  "upright": "sound_upright.mp3",
+  "violin": "sound_violin.mp3"
+ },
+ "title": "Cicha noc",
+ "voices": {
+  "A": {
+   "files": {
+    "film": "Cicha_noc_alt_na_telefon.mp4",
+    "mid": "Cicha_noc_alt.mid",
+    "musicxml": "Cicha_noc_alt.musicxml",
+    "pdf": "Cicha_noc_alt_nuty.pdf",
+    "tempo": "Cicha_noc_alt_tempo.mp3",
+    "wolno": "Cicha_noc_alt_wolno.mp3"
+   },
+   "sec_per_quarter": 0.86957,
+   "seconds": {
+    "tempo": 35.33,
+    "wolno": 49.9
+   },
+   "slow": 0.7,
+   "start": 2.609
+  },
+  "B": {
+   "files": {
+    "film": "Cicha_noc_bas_na_telefon.mp4",
+    "mid": "Cicha_noc_bas.mid",
+    "musicxml": "Cicha_noc_bas.musicxml",
+    "pdf": "Cicha_noc_bas_nuty.pdf",
+    "tempo": "Cicha_noc_bas_tempo.mp3",
+    "wolno": "Cicha_noc_bas_wolno.mp3"
+   },
+   "sec_per_quarter": 0.86957,
+   "seconds": {
+    "tempo": 35.33,
+    "wolno": 49.9
+   },
+   "slow": 0.7,
+   "start": 2.609
+  },
+  "S": {
+   "files": {
+    "film": "Cicha_noc_sopran_na_telefon.mp4",
+    "mid": "Cicha_noc_sopran.mid",
+    "musicxml": "Cicha_noc_sopran.musicxml",
+    "pdf": "Cicha_noc_sopran_nuty.pdf",
+    "tempo": "Cicha_noc_sopran_tempo.mp3",
+    "wolno": "Cicha_noc_sopran_wolno.mp3"
+   },
+   "sec_per_quarter": 0.86957,
+   "seconds": {
+    "tempo": 35.33,
+    "wolno": 49.9
+   },
+   "slow": 0.7,
+   "start": 2.609
+  },
+  "T": {
+   "files": {
+    "film": "Cicha_noc_tenor_na_telefon.mp4",
+    "mid": "Cicha_noc_tenor.mid",
+    "musicxml": "Cicha_noc_tenor.musicxml",
+    "pdf": "Cicha_noc_tenor_nuty.pdf",
+    "tempo": "Cicha_noc_tenor_tempo.mp3",
+    "wolno": "Cicha_noc_tenor_wolno.mp3"
+   },
+   "sec_per_quarter": 0.86957,
+   "seconds": {
+    "tempo": 35.33,
+    "wolno": 49.9
+   },
+   "slow": 0.7,
+   "start": 2.609
+  }
+ }
+}

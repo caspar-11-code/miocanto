@@ -1,0 +1,27 @@
+{
+  "_opis": "Słownik oznaczeń tempa. 'absolute': BPM (ćwierćnuta). 'relative': mnożnik obecnego tempa; 'gradual': true = stopniowo w ciągu 'gradual_measures' taktów. 'restore': a tempo (ostatnie tempo absolutne) / first (tempo primo).",
+  "absolute": {
+    "Grave": 40, "Largo": 50, "Lento": 54, "Larghetto": 60, "Adagio": 66, "Adagietto": 72,
+    "Andante": 76, "Andante moderato": 84, "Andantino": 84, "Moderato": 96, "Allegretto": 108,
+    "Allegro moderato": 112, "Allegro ma non troppo": 116, "Allegro": 126, "Allegro vivace": 138,
+    "Vivace": 150, "Vivo": 150, "Presto": 170, "Prestissimo": 190,
+    "Maestoso": 72, "Sostenuto": 66, "Tranquillo": 66, "Pastorale": 72, "Tempo di valse": 140,
+    "Wolno": 60, "Bardzo wolno": 48, "Spokojnie": 72, "Umiarkowanie": 92, "Umiarkowanie szybko": 108,
+    "Szybko": 126, "Żywo": 132, "Ruchliwie": 132, "Uroczyście": 72, "Kołysankowo": 66
+  },
+  "relative": {
+    "rall.": {"factor": 0.75, "gradual": true}, "rallentando": {"factor": 0.75, "gradual": true},
+    "rit.": {"factor": 0.75, "gradual": true}, "ritard.": {"factor": 0.75, "gradual": true},
+    "ritardando": {"factor": 0.75, "gradual": true}, "poco rit.": {"factor": 0.88, "gradual": true},
+    "poco rall.": {"factor": 0.88, "gradual": true}, "rall. sempre": {"factor": 0.7, "gradual": true},
+    "allarg.": {"factor": 0.7, "gradual": true}, "allargando": {"factor": 0.7, "gradual": true},
+    "morendo": {"factor": 0.8, "gradual": true}, "smorzando": {"factor": 0.8, "gradual": true},
+    "accel.": {"factor": 1.2, "gradual": true}, "accelerando": {"factor": 1.2, "gradual": true},
+    "poco accel.": {"factor": 1.1, "gradual": true}, "stringendo": {"factor": 1.15, "gradual": true},
+    "poco avvivando": {"factor": 1.12, "gradual": false}, "più mosso": {"factor": 1.15, "gradual": false},
+    "poco più mosso": {"factor": 1.08, "gradual": false}, "meno mosso": {"factor": 0.87, "gradual": false},
+    "poco meno mosso": {"factor": 0.93, "gradual": false}, "largamente": {"factor": 0.85, "gradual": false}
+  },
+  "restore": {"a tempo": "last", "tempo primo": "first", "tempo I": "first", "Tempo I": "first", "tempo I.": "first"},
+  "gradual_measures": 2
+}

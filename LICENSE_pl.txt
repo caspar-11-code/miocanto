@@ -1,0 +1,23 @@
+Required Notice: Copyright 2026 Kacper (KWH), https://gamestheory.org/miocanto/
+
+LICENCJA MIOCANTO PO POLSKU, W SKRÓCIE
+
+Program jest na licencji PolyForm Noncommercial 1.0.0, takiej samej jak inne programy na gamestheory.org. Poniżej
+objaśnienie. Rozstrzyga pełny tekst angielski: plik LICENSE.txt i https://polyformproject.org/licenses/noncommercial/1.0.0
+
+ZA DARMO, bez pytania o zgodę:
+- dla siebie: nauka swojej partii, ćwiczenie w domu, śpiewanie i granie dla przyjemności;
+- w szkole, na uczelni, w organizacji charytatywnej i w instytucji publicznej, na przykład w domu kultury;
+- do każdego innego celu, który nie jest zarobkowy.
+Wolno też zmieniać program i dawać go innym w tych samych celach. Do każdej kopii trzeba dołączyć licencję
+i pierwszy wiersz tego pliku („Required Notice”).
+
+ZA OPŁATĄ, po uzgodnieniu z autorem:
+- w firmie i w każdej pracy zarobkowej, także jako część płatnej usługi albo innego produktu.
+Napisz przez formularz: https://gamestheory.org/miocanto/pl/#contact
+
+NAGRANIA I NUTY, które robisz programem, są Twoje. Zadbaj tylko o to, żeby mieć prawo do nut, które wczytujesz.
+
+BEZ GWARANCJI. Odczyt nut ze zdjęcia zawiera błędy, więc porównaj wynik z kartką, zanim z niego skorzystasz.
+
+PROGRAMY I BIBLIOTEKI INNYCH AUTORÓW mają własne licencje. Są w folderze „licenses” zainstalowanego programu.

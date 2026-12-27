@@ -1,0 +1,14 @@
+# Główne środowisko aplikacji (GUI + rdzeń). Silniki OMR mają osobne środowiska, bo ich zależności są sprzeczne.
+PySide6>=6.8
+music21>=9.1
+mido>=1.3
+numpy>=1.26
+opencv-python-headless>=4.10
+Pillow>=10.4
+pi-heif>=0.18
+pypdfium2>=4.30
+keyring>=25
+anthropic>=0.40
+jsonschema>=4.23
+pytest>=8
+pyinstaller>=6.10

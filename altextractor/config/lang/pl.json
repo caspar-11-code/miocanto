@@ -1,0 +1,18 @@
+{
+ " Claude oznaczył {0} niepewnych taktów – będą zaznaczone do sprawdzenia.": " Claude oznaczył {0|niepewny takt – będzie zaznaczony|niepewne takty – będą zaznaczone|niepewnych taktów – będą zaznaczone} do sprawdzenia.",
+ " – {0} taktów do sprawdzenia": " – {0|takt|takty|taktów} do sprawdzenia",
+ "<span style='color:#5c5'>✔ {0}: {1} taktów, sumy rytmiczne poprawne.</span>": "<span style='color:#5c5'>✔ {0}: {1|takt|takty|taktów}, sumy rytmiczne poprawne.</span>",
+ "Do sprawdzenia: {0} taktów.": "Do sprawdzenia: {0|takt|takty|taktów}.",
+ "Dokładne sprawdzanie: {0} taktów różni się między dwoma odczytami – oznaczone.": "Dokładne sprawdzanie: {0|takt różni|takty różnią|taktów różni} się między dwoma odczytami – oznaczone.",
+ "Gotowe: {0} obrazów": "Gotowe: {0|obraz|obrazy|obrazów}",
+ "Niepewny podział w {0} systemach – takty oznaczone do sprawdzenia.": "Niepewny podział w {0|systemie|systemach|systemach} – takty oznaczone do sprawdzenia.",
+ "PDF: {0} ostrzeżeń o złej długości taktu.": "PDF: {0|ostrzeżenie|ostrzeżenia|ostrzeżeń} o złej długości taktu.",
+ "Pominięto {0} jednotaktowych fragmentów odczytu.": "Pominięto {0|jednotaktowy fragment|jednotaktowe fragmenty|jednotaktowych fragmentów} odczytu.",
+ "Poprawiono oktawę w {0} taktach (prawdopodobnie źle odczytany klucz).": "Poprawiono oktawę w {0|takcie|taktach|taktach} (prawdopodobnie źle odczytany klucz).",
+ "Przypisano {0} sylab.": "Przypisano {0|sylabę|sylaby|sylab}.",
+ "Skopiowano {0} plików obrazów – wklej je w okno czatu (Ctrl+V). Jeśli przeglądarka ich nie przyjmie, przeciągnij pliki z folderu z obrazami.": "Skopiowano {0|plik obrazu|pliki obrazów|plików obrazów} – wklej je w okno czatu (Ctrl+V). Jeśli przeglądarka ich nie przyjmie, przeciągnij pliki z folderu z obrazami.",
+ "Strona {0}: w {1} taktach poprawiono wartość nuty według metrum – takty oznaczone do sprawdzenia.": "Strona {0}: w {1|takcie|taktach|taktach} poprawiono wartość nuty według metrum – takty oznaczone do sprawdzenia.",
+ "{0} obrazów": "{0|obraz|obrazy|obrazów}",
+ "{0} taktów": "{0|takt|takty|taktów}",
+ "{0}: {1} taktów. <b>Błędy ({2}):</b><br>{3}{4}<br>Skopiuj prośbę o poprawki i wklej ją w tym samym czacie – albo wczytaj mimo to (złe takty zostaną oznaczone do sprawdzenia).": "{0}: {1|takt|takty|taktów}. <b>Błędy ({2}):</b><br>{3}{4}<br>Skopiuj prośbę o poprawki i wklej ją w tym samym czacie – albo wczytaj mimo to (złe takty zostaną oznaczone do sprawdzenia)."
+}

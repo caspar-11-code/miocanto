@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "altextractor"
+version = "2.0.0"
+description = "WyodrÄ™bnianie jednego gĹ‚osu chĂłralnego z zapisu nutowego (zdjÄ™cia, PDF, MusicXML, MIDI)"
+license = "LicenseRef-MioCanto"
+license-files = ["LICENSE.txt", "LICENSE_pl.txt"]
+requires-python = ">=3.11"
+
+[project.scripts]
+altextractor = "altextractor.__main__:main"
+
+[tool.setuptools.packages.find]
+include = ["altextractor*"]
+
+[tool.setuptools.package-data]
+"altextractor" = ["config/*.json", "app/theme/*", "omr/runners/*.py", "hybrid/*.txt"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["slow: generowanie plików (LilyPond/FluidSynth/ffmpeg)"]

@@ -1,0 +1,82 @@
+{
+ "sounds": {
+  "choir": "sound_choir.mp3",
+  "flute": "sound_flute.mp3",
+  "oohs": "sound_oohs.mp3",
+  "organ": "sound_organ.mp3",
+  "piano": "sound_piano.mp3",
+  "upright": "sound_upright.mp3",
+  "violin": "sound_violin.mp3"
+ },
+ "title": "Silent Night",
+ "voices": {
+  "A": {
+   "files": {
+    "film": "Silent_Night_alto_phone.mp4",
+    "mid": "Silent_Night_alto.mid",
+    "musicxml": "Silent_Night_alto.musicxml",
+    "pdf": "Silent_Night_alto_score.pdf",
+    "tempo": "Silent_Night_alto_tempo.mp3",
+    "wolno": "Silent_Night_alto_slow.mp3"
+   },
+   "sec_per_quarter": 0.86957,
+   "seconds": {
+    "tempo": 35.33,
+    "wolno": 49.9
+   },
+   "slow": 0.7,
+   "start": 2.609
+  },
+  "B": {
+   "files": {
+    "film": "Silent_Night_bass_phone.mp4",
+    "mid": "Silent_Night_bass.mid",
+    "musicxml": "Silent_Night_bass.musicxml",
+    "pdf": "Silent_Night_bass_score.pdf",
+    "tempo": "Silent_Night_bass_tempo.mp3",
+    "wolno": "Silent_Night_bass_slow.mp3"
+   },
+   "sec_per_quarter": 0.86957,
+   "seconds": {
+    "tempo": 35.33,
+    "wolno": 49.9
+   },
+   "slow": 0.7,
+   "start": 2.609
+  },
+  "S": {
+   "files": {
+    "film": "Silent_Night_soprano_phone.mp4",
+    "mid": "Silent_Night_soprano.mid",
+    "musicxml": "Silent_Night_soprano.musicxml",
+    "pdf": "Silent_Night_soprano_score.pdf",
+    "tempo": "Silent_Night_soprano_tempo.mp3",
+    "wolno": "Silent_Night_soprano_slow.mp3"
+   },
+   "sec_per_quarter": 0.86957,
+   "seconds": {
+    "tempo": 35.33,
+    "wolno": 49.9
+   },
+   "slow": 0.7,
+   "start": 2.609
+  },
+  "T": {
+   "files": {
+    "film": "Silent_Night_tenor_phone.mp4",
+    "mid": "Silent_Night_tenor.mid",
+    "musicxml": "Silent_Night_tenor.musicxml",
+    "pdf": "Silent_Night_tenor_score.pdf",
+    "tempo": "Silent_Night_tenor_tempo.mp3",
+    "wolno": "Silent_Night_tenor_slow.mp3"
+   },
+   "sec_per_quarter": 0.86957,
+   "seconds": {
+    "tempo": 35.33,
+    "wolno": 49.9
+   },
+   "slow": 0.7,
+   "start": 2.609
+  }
+ }
+}

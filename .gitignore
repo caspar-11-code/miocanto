@@ -1,0 +1,37 @@
+# Repozytorium przyjmuje tylko to, co jest tu wymienione. Nowy plik w katalogu głównym trzeba dopisać świadomie.
+# Przed publikacją:  .venv\Scripts\python.exe scripts\sprawdz_repo.py
+/*
+!/.gitignore
+!/.gitattributes
+!/.github/
+!/altextractor/
+!/docs/
+!/scripts/
+!/site/
+!/tests/
+!/altextractor.spec
+!/build.ps1
+!/pyproject.toml
+!/requirements.txt
+!/README.md
+!/README.pl.md
+!/LICENSE.txt
+!/LICENSE_pl.txt
+
+__pycache__/
+*.pyc
+
+# z dokumentów tylko instrukcje i obrazy do README
+/docs/*
+!/docs/user_guide_en.md
+!/docs/user_guide_pl.md
+!/docs/img/
+
+# cudze nuty (prawa autorskie) i wszystko, co z nich powstało – nigdy do repozytorium
+/tests/reference/
+/tests/_out/
+/tests/report.html
+/tests/report.json
+
+/site/dist/
+/scripts/przywroc_zasilanie.ps1

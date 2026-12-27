@@ -1,0 +1,39 @@
+Jesteś ekspertem od odczytu nut chóralnych. Na obrazach jest utwór "Cicha noc" (stron: 1; numery taktów dopisane na czerwono).
+Zadanie: odczytaj WYŁĄCZNIE głos ALT (dolne nuty / laseczki w dół na pięciolinii z kluczem wiolinowym, pod sopranem; jeśli alt ma własną pięciolinię – pięciolinia oznaczona A / Alto) we wszystkich taktach, plus tekst pod tym głosem.
+Zasady:
+- Tonacja, metrum, oznaczenia tempa, repetycje, volty, segno, Fine, D.S./D.C. – podaj w polach "form" i "measures".
+- Czytaj wprost z obrazów. Nie uruchamiaj kodu, nie szukaj utworu w internecie i nie uzupełniaj nut z pamięci.
+- Każdy takt to jeden napis z nutami w notacji LilyPond z bezwzględną oktawą (c' = C4, a' = A4), oddzielonymi spacją, np. "r4 g'4 fis'8. g'16"; "R1" = pauza całotaktowa. W polu "syl" sylaby po kolei, po jednej na każdą nutę bez pauz ("Glo- ri- _ a"; "_" = przedłużenie poprzedniej sylaby).
+- Znaki przykluczowe uwzględnij w nazwach nut (w G-dur pisz fis, nie f).
+- Suma wartości w każdym takcie musi odpowiadać metrum (z wyjątkiem przedtaktu – oznacz go).
+- Jeśli w takcie, w którym ALT pauzuje, śpiewają inne głosy, podaj w "cues" ich najwyższą linię uproszczoną (tylko wysokości i rytm), żeby było słychać wejście.
+- Nie zgaduj po cichu: takt niepewny oznacz "confidence": "low" (albo "medium") z krótką notatką w "note". Pewnych nie oznaczaj.
+- Zwróć TYLKO jeden blok JSON zgodny ze schematem, bez komentarzy, jeden takt w jednym wierszu. Jeśli odpowiedź się nie mieści, skończ na całym takcie.
+
+Obrazy (w tej kolejności):
+  obraz 1: Strona 1 – takty 1–12
+
+Schemat odpowiedzi (JSON):
+{
+  "title": "Cicha noc",
+  "voice": "A",
+  "pages": 1,
+  "clef": "treble",
+  "form": {"repeats": [[1, 8]], "segno": 9, "fine": 18, "ds_al_fine_at": 27, "notes": "brak oznaczenia Fine – przyjęto t. 18"},
+  "measures": [
+    {"n": 1, "key": "g major", "time": "4/4", "tempo": {"text": "Andante", "bpm": null},
+     "events": "R1", "cues": "g'4 a'4 b'2"},
+    {"n": 2, "events": "r4 g'4 fis'4 g'8. g'16", "syl": "Chri- stus na- tus", "dynamics": "f"},
+    {"n": 3, "events": "fis'4 g'2~ g'4!", "syl": "est, _ _", "confidence": "low", "note": "dolna nuta akordu słabo widoczna"}
+  ],
+  "lyrics_extra_verses": [["2.", "Lu-", "bo", "…"]]
+}
+Uwagi do schematu:
+- "key" i "time" podaj w pierwszym takcie i przy każdej zmianie; "clef": treble / treble_8 / bass – klucz głosu.
+- Powtórka z voltami: {"start": 1, "end": 12, "endings": [[9, 10], [11, 12]]} w "repeats" (zakresy 1. i 2. volty); sprawdź kreski z dwiema kropkami przy każdej linii taktowej.
+- Łuk legato (różne wysokości): "(" przy pierwszej i ")" przy ostatniej nucie ("e'4(", "g'4)").
+- "n" – kolejny numer taktu od 1 (przedtakt: "n": 0 i "partial": true). Czerwone numery na obrazach dorysowano automatycznie jako pomoc – rozstrzyga rzeczywista kreska taktowa w nutach; obrazy bez numerów ponumeruj sam, kontynuując numerację.
+- Łuk wiązania: "~" na końcu nuty ("g'2~"); fermata: "!" na końcu nuty ("g'4!"); akord (divisi): "<f' a'>4".
+- Tylko takt z triolą zapisz dłużej, jako listę: "events": ["g'4", {"lily": "a'8", "tuplet": "3/2"}, {"lily": "b'8", "tuplet": "3/2"}, {"lily": "c''8", "tuplet": "3/2"}, "r2"].
+- Dalsze zwrotki: "lyrics_extra_verses" – lista zwrotek, każda: etykieta i sylaby kolejnych nut (w tej samej kolejności co sylaby zwrotki 1).
+- Dopiski długopisem/ołówkiem (palcowania, uwagi dyrygenta) – pomiń.

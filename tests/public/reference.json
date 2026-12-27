@@ -1,0 +1,252 @@
+{
+ "title": "Silent Night",
+ "composer": "Melody: F. X. Gruber (1818)",
+ "voice": "A",
+ "pages": 1,
+ "form": {},
+ "clef": "treble",
+ "measures": [
+  {
+   "n": 1,
+   "events": [
+    {
+     "lily": "d'8.(",
+     "syl": "Si-"
+    },
+    {
+     "lily": "es'16)"
+    },
+    {
+     "lily": "d'8",
+     "syl": "lent"
+    },
+    {
+     "lily": "bes4.",
+     "syl": "night,"
+    }
+   ],
+   "time": "6/8",
+   "key": "bes major",
+   "tempo": {
+    "text": "Andante",
+    "bpm": 69
+   }
+  },
+  {
+   "n": 2,
+   "events": [
+    {
+     "lily": "d'8.(",
+     "syl": "ho-"
+    },
+    {
+     "lily": "es'16)"
+    },
+    {
+     "lily": "d'8",
+     "syl": "ly"
+    },
+    {
+     "lily": "bes4.",
+     "syl": "night,"
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "events": [
+    {
+     "lily": "es'4",
+     "syl": "all"
+    },
+    {
+     "lily": "es'8",
+     "syl": "is"
+    },
+    {
+     "lily": "es'4.",
+     "syl": "calm,"
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "events": [
+    {
+     "lily": "d'4",
+     "syl": "all"
+    },
+    {
+     "lily": "d'8",
+     "syl": "is"
+    },
+    {
+     "lily": "d'4.",
+     "syl": "bright,"
+    }
+   ]
+  },
+  {
+   "n": 5,
+   "events": [
+    {
+     "lily": "es'4",
+     "syl": "round"
+    },
+    {
+     "lily": "es'8",
+     "syl": "yon"
+    },
+    {
+     "lily": "g'8.(",
+     "syl": "vir-"
+    },
+    {
+     "lily": "f'16)"
+    },
+    {
+     "lily": "es'8",
+     "syl": "gin"
+    }
+   ]
+  },
+  {
+   "n": 6,
+   "events": [
+    {
+     "lily": "d'8.",
+     "syl": "mo-"
+    },
+    {
+     "lily": "es'16",
+     "syl": "ther"
+    },
+    {
+     "lily": "d'8",
+     "syl": "and"
+    },
+    {
+     "lily": "bes4.",
+     "syl": "child,"
+    }
+   ]
+  },
+  {
+   "n": 7,
+   "events": [
+    {
+     "lily": "es'4",
+     "syl": "ho-"
+    },
+    {
+     "lily": "es'8",
+     "syl": "ly"
+    },
+    {
+     "lily": "g'8.",
+     "syl": "in-"
+    },
+    {
+     "lily": "f'16",
+     "syl": "fant"
+    },
+    {
+     "lily": "es'8",
+     "syl": "so"
+    }
+   ]
+  },
+  {
+   "n": 8,
+   "events": [
+    {
+     "lily": "d'8.",
+     "syl": "ten-"
+    },
+    {
+     "lily": "es'16",
+     "syl": "der"
+    },
+    {
+     "lily": "d'8",
+     "syl": "and"
+    },
+    {
+     "lily": "bes4.",
+     "syl": "mild,"
+    }
+   ]
+  },
+  {
+   "n": 9,
+   "events": [
+    {
+     "lily": "es'4",
+     "syl": "sleep"
+    },
+    {
+     "lily": "es'8",
+     "syl": "in"
+    },
+    {
+     "lily": "a'8.",
+     "syl": "hea-"
+    },
+    {
+     "lily": "es'16",
+     "syl": "ven-"
+    },
+    {
+     "lily": "es'8",
+     "syl": "ly"
+    }
+   ]
+  },
+  {
+   "n": 10,
+   "events": [
+    {
+     "lily": "d'4.(",
+     "syl": "peace,"
+    },
+    {
+     "lily": "f'4.)"
+    }
+   ]
+  },
+  {
+   "n": 11,
+   "events": [
+    {
+     "lily": "d'4",
+     "syl": "sleep"
+    },
+    {
+     "lily": "bes8",
+     "syl": "in"
+    },
+    {
+     "lily": "d'8.",
+     "syl": "hea-"
+    },
+    {
+     "lily": "c'16",
+     "syl": "ven-"
+    },
+    {
+     "lily": "a8",
+     "syl": "ly"
+    }
+   ]
+  },
+  {
+   "n": 12,
+   "events": [
+    {
+     "lily": "bes2.",
+     "syl": "peace."
+    }
+   ]
+  }
+ ]
+}

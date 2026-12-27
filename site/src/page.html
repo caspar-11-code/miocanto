@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="{{lang}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{app}} – {{title}}</title>
+<meta name="theme-color" content="#4d0d2c">
+<meta name="description" content="{{meta}}">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="{{root}}icon.png">
+<link rel="canonical" href="{{url}}">
+<link rel="alternate" hreflang="en" href="{{url_en}}">
+<link rel="alternate" hreflang="pl" href="{{url_pl}}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Games Theory">
+<meta property="og:title" content="{{app}} – {{title}}">
+<meta property="og:description" content="{{meta}}">
+<meta property="og:url" content="{{url}}">
+<meta property="og:locale" content="{{locale}}">
+<meta property="og:locale:alternate" content="{{locale_other}}">
+<meta property="og:image" content="{{og}}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="{{root}}style.css">
+</head>
+<body>
+<a class="skip" href="#demo">{{skip}}</a>
+<header class="band">
+  <a class="logo" href="#top"><svg viewBox="0 0 46 46" aria-hidden="true"><path d="M5 33a18 18 0 0 1 36 0h-5a13 15 0 0 0-26 0z"/><circle cx="23" cy="32" r="4.6"/></svg>{{app}} <span class="beta">beta</span></a>
+  <nav aria-label="{{nav_label}}"><a href="#demo">{{nav_demo}}</a><a href="#features">{{nav_features}}</a><a href="#limits">{{nav_limits}}</a><a href="#download">{{nav_download}}</a><a href="#contact">{{nav_contact}}</a></nav>
+  <a class="lang" href="{{other_href}}" lang="{{other}}" hreflang="{{other}}">{{other_name}}</a>
+</header>
+
+<main id="top">
+<section class="hero band">
+  <div class="say">
+    <h1>{{h1}}</h1>
+    <p class="lead">{{lead}}</p>
+    <p class="go"><a class="btn" href="#demo">{{cta_demo}}</a><a class="btn line" href="#download">{{cta_get}}</a></p>
+    <p class="calm">{{hero_note}}</p>
+  </div>
+  <figure class="desk">
+    <div class="sheet" id="hero-sheet" data-v="A"></div>
+    <figcaption>
+      <span id="hero-label">{{hero_pick}}</span>
+      <span class="voices" id="hero-voices" role="group" aria-labelledby="hero-label"></span>
+    </figcaption>
+  </figure>
+</section>
+
+<section class="band" id="demo">
+  <h2>{{demo_h}}</h2>
+  <p class="intro">{{demo_p}}</p>
+  <ol class="steps" id="steps">
+    <li><button type="button" data-step="0">{{s1}}</button></li>
+    <li><button type="button" data-step="1">{{s2}}</button></li>
+    <li><button type="button" data-step="2">{{s3}}</button></li>
+    <li><button type="button" data-step="3">{{s4}}</button></li>
+    <li><button type="button" data-step="4">{{s5}}</button></li>
+  </ol>
+
+  <div class="stage" data-panel="0">
+    <div class="tell">
+      <h3>{{p1_h}}</h3>
+      <p>{{p1_p}}</p>
+      <p class="note">{{p1_note}}</p>
+      <button type="button" class="btn" data-go="1">{{p1_go}}</button>
+    </div>
+    <div class="show"><img id="photo" src="{{media}}photo.jpg" width="1400" height="{{photo_h}}" alt="{{p1_alt}}"></div>
+  </div>
+
+  <div class="stage" data-panel="1" hidden>
+    <div class="tell">
+      <h3>{{p2_h}}</h3>
+      <p>{{p2_p}}</p>
+      <dl class="facts">
+        <div><dt>{{f_measures}}</dt><dd>12</dd></div>
+        <div><dt>{{f_voices}}</dt><dd>4</dd></div>
+        <div><dt>{{f_time}}</dt><dd>{{seconds}} s</dd></div>
+      </dl>
+      <p>{{p2_result}}</p>
+      <p class="note">{{p2_note}}</p>
+      <button type="button" class="btn" data-go="2">{{p2_go}}</button>
+    </div>
+    <div class="show"><div class="page" id="page"><img src="{{media}}page.jpg" width="1400" height="{{page_h}}" loading="lazy" alt="{{p2_alt}}"></div></div>
+  </div>
+
+  <div class="stage" data-panel="2" hidden>
+    <div class="tell">
+      <h3>{{p3_h}}</h3>
+      <p>{{p3_p}}</p>
+      <div class="voices big" id="voices" role="group" aria-label="{{p3_h}}"></div>
+      <p class="note">{{p3_note}}</p>
+      <button type="button" class="btn" data-go="3">{{p3_go}}</button>
+    </div>
+    <div class="show"><div class="sheet" id="voice-sheet" data-v="A"></div></div>
+  </div>
+
+  <div class="stage" data-panel="3" hidden>
+    <div class="tell">
+      <h3>{{p4_h}}</h3>
+      <p>{{p4_p}}</p>
+      <p class="flag" id="flag" role="status"></p>
+      <p id="fix-label"><strong>{{p4_ask}}</strong></p>
+      <div class="picks" id="fixes" role="group" aria-labelledby="fix-label">
+        <button type="button" data-dur="8" aria-pressed="true">{{d8}}</button>
+        <button type="button" data-dur="4" aria-pressed="false">{{d4}}</button>
+        <button type="button" data-dur="4." aria-pressed="false">{{d4d}}</button>
+      </div>
+      <button type="button" class="btn" data-go="4" id="to-listen">{{p4_go}}</button>
+    </div>
+    <div class="show compare">
+      <figure><figcaption>{{p4_photo}}</figcaption><div class="crop" id="crop" role="img" aria-label="{{p4_photo_alt}}"></div></figure>
+      <figure><figcaption>{{p4_read}}</figcaption><div class="sheet small" id="fix-sheet"></div></figure>
+    </div>
+  </div>
+
+  <div class="stage listen" data-panel="4" hidden>
+    <div class="tell">
+      <h3 id="listen-h"></h3>
+      <p>{{p5_p}}</p>
+      <div class="player">
+        <button type="button" class="play" id="play" aria-label="{{play}}"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-play" d="M7 4v16l13-8z"/><path class="i-pause" d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg></button>
+        <div class="picks" id="speed" role="group" aria-label="{{speed}}">
+          <button type="button" data-speed="tempo" aria-pressed="true">{{in_tempo}}</button>
+          <button type="button" data-speed="wolno" aria-pressed="false">{{slow}}</button>
+        </div>
+        <input type="range" id="seek" min="0" max="1000" value="0" aria-label="{{seek}}">
+      </div>
+      <p class="note" id="audio-msg">{{p5_note}}</p>
+    </div>
+    <div class="show"><div class="sheet part" id="part-sheet"></div></div>
+    <div class="more">
+      <h4 id="sounds-h">{{sounds_h}}</h4>
+      <div class="picks" id="sounds" role="group" aria-labelledby="sounds-h"></div>
+      <h4>{{files_h}}</h4>
+      <ul class="files" id="files"></ul>
+    </div>
+  </div>
+</section>
+
+<section class="band plane" id="phone">
+  <div class="two">
+    <div>
+      <h2>{{phone_h}}</h2>
+      <p class="intro">{{phone_p}}</p>
+      <ul class="points">{{phone_list}}</ul>
+      <p id="phone-label"><strong>{{phone_pick}}</strong></p>
+      <div class="voices" id="phone-voices" role="group" aria-labelledby="phone-label"></div>
+      <p class="get-film"><a id="film-get" href="#phone">{{phone_get}}</a></p>
+    </div>
+    <div class="handset"><video id="film" controls playsinline preload="none" width="1080" height="1920" aria-label="{{phone_alt}}"></video></div>
+  </div>
+</section>
+
+<section class="band dark" id="features">
+  <h2>{{feat_h}}</h2>
+  <figure class="window"><img src="{{media}}window.jpg" width="{{window_w}}" height="{{window_h}}" loading="lazy" alt="{{window_alt}}"><figcaption>{{window_p}}</figcaption></figure>
+  <div class="who">
+    {{features}}
+  </div>
+</section>
+
+<section class="band" id="assistant">
+  <h2>{{ai_h}}</h2>
+  <div class="two">
+    <div>
+      <p class="intro">{{ai_p}}</p>
+      <ol class="points count">{{ai_steps}}</ol>
+      <p class="note">{{ai_note}}</p>
+    </div>
+    <figure class="chat">
+      <figcaption>{{ai_fig}}</figcaption>
+      <div class="said"><img src="{{media}}assistant.jpg" width="1100" height="{{ai_h_px}}" loading="lazy" alt="{{ai_alt}}"><p class="cut">{{ai_command}}</p></div>
+    </figure>
+  </div>
+</section>
+
+<section class="band plane" id="limits">
+  <h2>{{lim_h}}</h2>
+  <div class="two">
+    <div>{{limits}}</div>
+    <div class="privacy"><h3>{{priv_h}}</h3><p>{{priv_p}}</p></div>
+  </div>
+</section>
+
+<section class="band get" id="download">
+  <div class="two">
+    <div>
+      <h2>{{get_h}} <span class="beta">beta</span></h2>
+      <p class="lead">{{get_p}}</p>
+      <div class="take">
+        <a class="btn" href="{{setup}}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 20h16"/></svg>{{get_button}}</a>
+        <p>{{get_ver}} {{version}}, {{setup_size}}</p>
+        <a class="btn line" href="{{repo}}"><svg class="gh" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>{{get_repo}}</a>
+      </div>
+      <dl class="spec">{{spec}}</dl>
+    </div>
+    <div class="how"><h3>{{get_how}}</h3><ol class="points count">{{get_steps}}</ol></div>
+  </div>
+</section>
+
+<section class="band" id="contact">
+  <div class="two">
+    <div>
+      <h2>{{contact_h}}</h2>
+      <p class="intro">{{contact_p}}</p>
+      <p class="note">{{contact_bug}}</p>
+    </div>
+    <form id="mail-form" novalidate data-user="{{mail_user}}" data-host="{{mail_host}}">
+      <label>{{c_name}} <span>{{c_optional}}</span><input name="name" autocomplete="name" maxlength="80"></label>
+      <label>{{c_topic}}<select name="topic">{{c_topics}}</select></label>
+      <label>{{c_message}}<textarea name="message" required maxlength="1200" rows="6"></textarea></label>
+      <button class="btn" type="submit">{{c_send}}</button>
+      <p class="note">{{c_note}}</p>
+      <div class="sent" id="mail-status" role="status" hidden>
+        <p>{{c_done}} <a id="mail-open" href="#contact">{{c_again}}</a> {{c_direct}}</p>
+        <p class="address" data-mail></p>
+        <p class="picks"><button type="button" id="copy-mail">{{c_copy}}</button><button type="button" id="copy-text">{{c_copy_msg}}</button></p>
+      </div>
+      <noscript><p>{{c_noscript}} {{mail_user}} [at] {{mail_host}}</p></noscript>
+    </form>
+  </div>
+</section>
+</main>
+
+<footer class="band">
+  <p class="by">{{foot_by}} <a href="https://gamestheory.org/">Games Theory</a> · © 2026 KWH · <a href="https://polyformproject.org/licenses/noncommercial/1.0.0" rel="license noopener">{{foot_licence}}</a> · <a href="{{repo}}">{{foot_code}}</a></p>
+  <p>{{foot_music}}</p>
+  <p>{{foot_parts}}</p>
+  <p>{{foot_site}}</p>
+</footer>
+<script src="{{media}}demo.js"></script>
+<script src="{{root}}app.js"></script>
+</body>
+</html>
