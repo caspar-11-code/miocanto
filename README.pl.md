@@ -20,7 +20,7 @@ partii do druku.
 - Ma siedem brzmień: pianino, fortepian, organy, flet, skrzypce i dwa brzmienia chóru.
 - Robi film na telefon: nuty Twojego głosu i nagranie w jednym pliku, z podświetloną śpiewaną nutą. Wyślij go sobie
   w Telegramie albo WhatsAppie i odtwórz prosto z rozmowy.
-- Działa po polsku i po angielsku (przełącznik w oknie), a po pobraniu dodatku do czytania zdjęć także bez internetu.
+- Działa po polsku i po angielsku (przełącznik w oknie), także bez internetu: wszystko jest w instalatorze.
 
 ## Czego nie potrafi
 
@@ -35,9 +35,9 @@ partii do druku.
 1. Pobierz `MioCanto-…-setup.exe` z [najnowszego wydania](../../releases/latest).
 2. Uruchom go. Uprawnienia administratora nie są potrzebne. Gdy Windows pokaże niebieskie ostrzeżenie (instalator nie ma jeszcze
    płatnego podpisu cyfrowego), kliknij „Więcej informacji”, a potem „Uruchom mimo to”.
-3. Przy pierwszym zdjęciu program zaproponuje pobranie dodatku do czytania zdjęć (około 300 MB).
+3. Dodaj zdjęcie nut. Wszystko jest w instalatorze, program niczego nie dociąga.
 
-Potrzebne: Windows 10 lub 11 (64-bitowy) i około 1,3 GB miejsca. Karta graficzna nie jest wymagana.
+Potrzebne: Windows 10 lub 11 (64-bitowy) i około 1,2 GB miejsca. Karta graficzna nie jest wymagana.
 Instrukcja: [docs/user_guide_pl.md](docs/user_guide_pl.md).
 
 ## Prywatność

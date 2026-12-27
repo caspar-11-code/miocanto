@@ -23,7 +23,7 @@ Nie masz nut pod ręką? W pierwszym kroku kliknij **Wypróbuj program na kolęd
 3. Wpisz tytuł i kliknij swój głos: sopran, alt, tenor albo bas.
 4. Kliknij **Odczytaj nuty**.
 
-Za pierwszym razem program zapyta, czy pobrać dodatek do czytania zdjęć (około 300 MB). Potem działa bez internetu.
+Program czyta zdjęcia na Twoim komputerze i nie potrzebuje do tego internetu.
 
 Masz nuty w programie takim jak MuseScore, Sibelius lub Finale? Zapisz je jako MusicXML i dodaj ten plik. Program nie musi wtedy
 niczego rozpoznawać ze zdjęcia, więc wynik jest dużo pewniejszy.

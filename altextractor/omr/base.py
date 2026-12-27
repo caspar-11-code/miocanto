@@ -20,6 +20,19 @@ from ..core.paths import ascii_temp_dir, tools_dir
 NO_WINDOW = 0x08000000 if sys.platform == "win32" else 0
 
 
+def full_speed(proc: subprocess.Popen) -> bool:
+    """Windows 11 uznaje program bez okna za pracę w tle i go spowalnia (EcoQoS). Odczyt strony na procesorze trwał przez to
+    40 s zamiast 15 s. Wyłączamy to tylko dla procesu czytnika. Starszy Windows odmawia, wtedy czyta jak dotąd."""
+    if sys.platform != "win32":
+        return False
+    import ctypes
+    from ctypes import wintypes
+    state = (wintypes.ULONG * 3)(1, 1, 0)      # PROCESS_POWER_THROTTLING_STATE: wersja, EXECUTION_SPEED, wyłączone
+    fn = ctypes.WinDLL("kernel32").SetProcessInformation
+    fn.argtypes = [wintypes.HANDLE, ctypes.c_int, ctypes.c_void_p, wintypes.DWORD]
+    return bool(fn(int(proc._handle), 4, state, ctypes.sizeof(state)))      # 4 = ProcessPowerThrottling
+
+
 @dataclass
 class OMRResult:
     engine: str
@@ -53,6 +66,7 @@ class OMREngine:
         e.setdefault("PYTHONIOENCODING", "utf-8")
         proc = subprocess.Popen([str(a) for a in args], cwd=str(cwd), stdout=subprocess.PIPE,
                                 stderr=subprocess.STDOUT, env=e, creationflags=NO_WINDOW)
+        full_speed(proc)
         t0 = time.time()
         out = []
         while True:

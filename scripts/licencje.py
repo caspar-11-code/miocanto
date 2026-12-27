@@ -1,5 +1,6 @@
 """Zbiera licencje składników do folderu licenses\\ (trafia do instalatora). Uruchamia go zbuduj_instalator.ps1.
-Przerywa budowę, gdy w środowisku programu pojawi się biblioteka na GPL/AGPL (kłóci się z płatną licencją)."""
+Przerywa budowę, gdy w środowisku programu pojawi się biblioteka na GPL/AGPL (kłóci się z płatną licencją).
+Argument: biblioteki czytnika zdjęć (site-packages), jeśli jest w instalatorze. To osobny program, może być na AGPL."""
 from __future__ import annotations
 
 import re
@@ -28,14 +29,12 @@ Program uruchamia poniższe narzędzia jako osobne programy. Mają własne licen
 | MuseScore_General SoundFont | | MIT | https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/ |
 | uv | | MIT or Apache-2.0 | https://github.com/astral-sh/uv |
 | Qt / PySide6 | {qt} | LGPL-3.0 (the DLL files can be replaced) | https://code.qt.io/cgit/pyside/pyside-setup.git/ |
+| homr (music recognition, unchanged) | 1.0.0 | AGPL-3.0 with the homr app permission (texts in `licenses/reader`) | https://github.com/liebharc/homr/tree/v1.0.0 |
+| homr model weights (unchanged) | 1.0.0 | CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/ | https://github.com/liebharc/homr |
+| Python for homr | 3.12 | PSF-2.0 | https://github.com/astral-sh/python-build-standalone |
 
-Downloaded by the user from inside the program, not part of the installer /
-Pobierane przez użytkownika z okna programu, nie ma ich w instalatorze:
-
-| Component | Licence | Source code |
-|---|---|---|
-| homr (music recognition) | AGPL-3.0 | https://github.com/liebharc/homr |
-| Python for homr | PSF-2.0 | https://github.com/astral-sh/python-build-standalone |
+Uses homr (https://github.com/liebharc/homr), licensed under AGPL-3.0.
+homr model weights by the homr contributors, https://github.com/liebharc/homr, licensed under CC BY-SA 4.0.
 
 If a source link stops working, ask the publisher of this program for the source of the GPL/LGPL components.
 Gdyby link do źródeł przestał działać, poproś wydawcę programu o źródła składników GPL/LGPL.
@@ -53,6 +52,19 @@ def licence(m) -> str:
         cl = [c.split("::")[-1].strip() for c in m.get_all("Classifier") or [] if c.startswith("License ::")]
         text = ", ".join(cl) or (m.get("License") or "").strip().splitlines()[0][:80] if (cl or m.get("License")) else "?"
     return text
+
+
+def reader(site: Path) -> str:
+    """Biblioteki czytnika: tabela i teksty licencji w licenses\\reader."""
+    (OUT / "reader").mkdir(parents=True, exist_ok=True)
+    rows = ["## Libraries of the photo reader (homr) / Biblioteki czytnika zdjęć (homr)", "", "| Library | Version | Licence |", "|---|---|---|"]
+    for d in sorted(distributions(path=[str(site)]), key=lambda d: d.metadata["Name"].lower()):
+        rows.append(f"| {d.metadata['Name']} | {d.version} | {licence(d.metadata)} |")
+        for f in d.files or []:
+            if re.search(r"licen|copying|notice", f.name, re.I) and ".dist-info" in str(f) and f.locate().is_file():
+                txt = f.locate().read_text(encoding="utf-8", errors="replace")
+                (OUT / "reader" / f"{d.metadata['Name']}-{f.name}").write_text(txt, encoding="utf-8", newline="\n")
+    return "\n".join(rows) + "\n"
 
 
 def main() -> int:
@@ -80,8 +92,10 @@ def main() -> int:
                 dst.write_text(txt, encoding="utf-8", newline="\n")
     ff = subprocess.run([str(ROOT / "tools/ffmpeg/bin/ffmpeg.exe"), "-version"], capture_output=True, text=True).stdout
     ver = (re.search(r"version (\S+)", ff) or [None, "?"])[1]
-    (OUT / "THIRD_PARTY.md").write_text(TOOLS.format(ffmpeg=ver, qt=qt) + "\n".join(rows) + "\n", encoding="utf-8",
-                                        newline="\n")
+    text = TOOLS.format(ffmpeg=ver, qt=qt) + "\n".join(rows) + "\n"
+    if len(sys.argv) > 1:
+        text += "\n" + reader(Path(sys.argv[1]))
+    (OUT / "THIRD_PARTY.md").write_text(text, encoding="utf-8", newline="\n")
     for src in ("tools/ffmpeg/LICENSE", "tools/ffmpeg/LICENSE.txt"):
         if (ROOT / src).exists():
             shutil.copyfile(ROOT / src, OUT / "FFmpeg-LICENSE.txt")

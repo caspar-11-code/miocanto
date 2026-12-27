@@ -341,6 +341,7 @@
  "Program MuseScore:": "MuseScore program:",
  "Program gra i drukuje jako <b>{0}</b> linię oznaczoną „obecna”. Jeśli w Twoich nutach ten głos jest gdzie indziej (osobne solo, dwugłos, organy), kliknij właściwą linię i sprawdź podgląd.": "The program plays and prints the line marked “current” as <b>{0}</b>. If this voice is somewhere else in your music (a separate solo, double notes, organ), click the right line and check the preview.",
  "Program jeszcze pracuje. Poczekaj chwilę albo kliknij „Anuluj”.": "The program is still working. Wait a moment or click “Cancel”.",
+ "Windows nie pozwolił utworzyć folderu, bo program otworzył się prosto z instalatora. Zamknij program, otwórz go skrótem z pulpitu lub z menu Start i spróbuj ponownie.": "Windows did not allow the program to create a folder, because it was opened straight from the installer. Close the program, open it with the shortcut on the desktop or in the Start menu, and try again.",
  "Program nie czyta jeszcze zdjęć ani PDF. Trzeba raz pobrać dodatek z internetu.": "The program can't read photos or PDF files yet. It needs an add-on that is downloaded once.",
  "Program nie ma uwag do tych nut.": "The program has no notes about this music.",
  "Program nie ma wątpliwości, ale też może się pomylić. Posłuchaj całości i porównaj z nutami.": "The program has no doubts, but it can still be wrong. Listen to the whole piece and compare it with the sheet music.",

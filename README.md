@@ -20,7 +20,7 @@ only that part.
 - Has seven sounds: piano, grand piano, organ, flute, violin and two choir sounds.
 - Makes a video for your phone: the score of your voice and the recording in one file, with the note being sung
   highlighted. Send it to yourself in Telegram or WhatsApp and play it right in the chat.
-- Speaks English and Polish (switch in the window), and works offline once the photo reading add-on is downloaded.
+- Speaks English and Polish (switch in the window), and works offline: everything is in the installer.
 
 ## What it can't do
 
@@ -35,9 +35,9 @@ only that part.
 1. Download `MioCanto-…-setup.exe` from the [latest release](../../releases/latest).
 2. Run it. No administrator rights are needed. If Windows shows a blue warning (the installer has no paid digital signature yet),
    click "More info", then "Run anyway".
-3. With your first photo, the program offers to download the photo reading add-on (about 300 MB).
+3. Add a photo of your music. Everything is in the installer, so nothing else is downloaded.
 
-You need Windows 10 or 11 (64-bit) and about 1.3 GB of disk space. A graphics card is not required.
+You need Windows 10 or 11 (64-bit) and about 1.2 GB of disk space. A graphics card is not required.
 User guide: [docs/user_guide_en.md](docs/user_guide_en.md).
 
 ## Privacy

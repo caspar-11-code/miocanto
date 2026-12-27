@@ -1,7 +1,8 @@
 """Pobranie silnika odczytu (homr) z okna programu: osobny Python i osobne środowisko w tools\\omr\\homr.
 
-homr to niezależny program na licencji AGPL-3.0 – nie jest częścią instalatora, użytkownik pobiera go z oficjalnych
-źródeł (PyPI, GitHub autora) po kliknięciu zgody. Wersja jest ustalona, żeby odczyt był powtarzalny."""
+homr to niezależny program na licencji AGPL-3.0. Instalator ma go już w środku (wersja na procesor), więc to okno widać tylko
+w programie zbudowanym bez niego: wtedy użytkownik pobiera go z oficjalnych źródeł (PyPI, GitHub autora) po kliknięciu zgody.
+Wersja jest ustalona, żeby odczyt był powtarzalny."""
 from __future__ import annotations
 
 import os
@@ -20,6 +21,8 @@ from ..core.paths import tools_dir
 HOMR_VERSION = "1.0.0"
 PYTHON_VERSION = "3.12"
 DOWNLOAD_MB, DISK_MB = 300, 600
+BLOCKED = ("Windows nie pozwolił utworzyć folderu, bo program otworzył się prosto z instalatora. Zamknij program, "
+           "otwórz go skrótem z pulpitu lub z menu Start i spróbuj ponownie.")
 NO_WINDOW = 0x08000000 if sys.platform == "win32" else 0
 
 
@@ -84,6 +87,8 @@ def _run(args: list, env: dict, cancelled: Callable[[], bool], on_line: Callable
         time.sleep(0.1)
     t.join(5)
     if p.returncode:
+        if any("os error 448" in s for s in tail):      # blokada odziedziczona po instalatorze, zob. scripts/installer.iss
+            raise SetupError(BLOCKED)
         raise SetupError("Nie udało się pobrać dodatku do czytania zdjęć. Sprawdź internet i spróbuj ponownie.\n"
                          + "\n".join(tail[-4:]))
 

@@ -25,7 +25,7 @@ EN = {
     "p2_p": "It straightens the page, evens out the light and reads the notes, rests, slurs and repeats.",
     "f_measures": "measures", "f_voices": "voices", "f_time": "reading time",
     "p2_result": "We compared the result with the original: the notes are right in all 12 measures of all four voices.",
-    "p2_note": "Measured on a computer with an NVIDIA graphics card. Without one, a page took us 17 seconds. Real photos are harder than this page: "
+    "p2_note": "Measured on our computer, without using the graphics card. An older computer needs more time. Real photos are harder than this page: "
                "see <a href=\"#limits\">what it can’t do</a>.",
     "p2_go": "Choose a voice", "p2_alt": "The straightened page with a numbered frame around each measure",
     "p3_h": "Which line do you sing?",
@@ -71,7 +71,7 @@ EN = {
             ("Seven sounds", "Piano, grand piano, organ, flute, violin and two choir sounds."),
             ("Fits your other programs", "Opens and saves files for MuseScore, Sibelius or Finale (MusicXML, MIDI)."),
             ("Two notes at once", "When a voice divides, keep the upper or the lower note."),
-            ("Works offline", "Once the photo reading add-on is downloaded, the program needs no internet."),
+            ("Works offline", "Everything is in the installer, so the program needs no internet."),
         ]),
     ],
     "ai_h": "Hard to read? Ask your AI assistant",
@@ -107,12 +107,12 @@ EN = {
     "get_steps": [
         ("Open the downloaded file", "No administrator rights needed. The program speaks English and Polish."),
         ("If Windows shows a blue warning", "The installer has no paid digital signature yet. Click “More info”, then “Run anyway”."),
-        ("Add your first photo", "The program will offer to download the photo reading add-on, about 300 MB. After that it works offline."),
+        ("Add your first photo", "Everything is already in the installer. Nothing else to download, and the program works offline."),
     ],
     "spec": [
         ("System", "Windows 10 or 11, 64-bit"),
-        ("Space", "About 1.3 GB, including the photo reading add-on"),
-        ("Graphics card", "Not needed. An NVIDIA card makes reading faster"),
+        ("Space", "About 1.2 GB after installation"),
+        ("Graphics card", "Not needed"),
         ("Price", "Free for noncommercial use: for yourself, in an amateur choir, at school. Companies and paid work need a licence, "
          "<a href=\"#contact\">write to us</a>"),
     ],
@@ -171,7 +171,7 @@ PL = {
     "f_measures": "taktów", "f_voices": "głosy", "f_time": "czas odczytu",
     "p2_result": "Porównaliśmy wynik z oryginałem: nuty zgadzają się we wszystkich 12 taktach każdego z czterech głosów. "
                  "Zabrakło dwóch łuków: w tenorze (takt 9) i w alcie (takt 11).",
-    "p2_note": "Tyle trwało to na komputerze z kartą graficzną NVIDIA. Bez niej jedna strona zajęła nam 17 sekund. Prawdziwe zdjęcia są "
+    "p2_note": "Tyle trwało to na naszym komputerze, bez użycia karty graficznej. Na starszym potrwa dłużej. Prawdziwe zdjęcia są "
                "trudniejsze niż ta strona: zobacz, <a href=\"#limits\">czego program nie potrafi</a>.",
     "p2_go": "Wybierz głos", "p2_alt": "Wyprostowana strona z numerowaną ramką wokół każdego taktu",
     "p3_h": "Którą linię śpiewasz?",
@@ -217,7 +217,7 @@ PL = {
             ("Siedem brzmień", "Pianino, fortepian, organy, flet, skrzypce i dwa brzmienia chóru."),
             ("Współpraca z innymi programami", "Otwiera i zapisuje pliki dla MuseScore, Sibeliusa i Finale (MusicXML, MIDI)."),
             ("Dwa dźwięki naraz", "Gdy głos się dzieli, zostaw górny albo dolny dźwięk."),
-            ("Działa bez internetu", "Po pobraniu dodatku do czytania zdjęć program nie potrzebuje sieci."),
+            ("Działa bez internetu", "Wszystko jest w instalatorze, więc program nie potrzebuje sieci."),
         ]),
     ],
     "ai_h": "Trudne nuty? Zapytaj swojego asystenta AI",
@@ -255,12 +255,12 @@ PL = {
         ("Otwórz pobrany plik", "Bez uprawnień administratora. Program działa po polsku i po angielsku."),
         ("Gdy Windows pokaże niebieskie ostrzeżenie", "Instalator nie ma jeszcze płatnego podpisu cyfrowego. Kliknij „Więcej informacji”, "
          "a potem „Uruchom mimo to”."),
-        ("Dodaj pierwsze zdjęcie", "Program zaproponuje pobranie dodatku do czytania zdjęć, około 300 MB. Potem działa już bez internetu."),
+        ("Dodaj pierwsze zdjęcie", "Wszystko jest już w instalatorze. Niczego nie trzeba dociągać, a program działa bez internetu."),
     ],
     "spec": [
         ("System", "Windows 10 lub 11, 64-bitowy"),
-        ("Miejsce", "Około 1,3 GB razem z dodatkiem do czytania zdjęć"),
-        ("Karta graficzna", "Niepotrzebna. Z kartą NVIDIA odczyt jest szybszy"),
+        ("Miejsce", "Około 1,2 GB po zainstalowaniu"),
+        ("Karta graficzna", "Niepotrzebna"),
         ("Cena", "Bezpłatnie do użytku niezarobkowego: dla siebie, w chórze amatorskim, w szkole. Firmy i praca zarobkowa potrzebują licencji, "
          "<a href=\"#contact\">napisz do nas</a>"),
     ],

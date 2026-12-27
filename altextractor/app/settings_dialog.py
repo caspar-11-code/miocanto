@@ -40,6 +40,10 @@ def _note(text: str) -> QLabel:
     return lab
 
 
+# tego zdania (dosłownie, w oknie programu) wymaga autor homr: LICENSE_EXCEPTION.md
+HOMR_CREDIT = "Uses homr (https://github.com/liebharc/homr), licensed under AGPL-3.0"
+
+
 class SettingsDialog(QDialog):
     def __init__(self, settings: dict, parent=None, extra_tabs: list | None = None):
         super().__init__(parent)
@@ -118,6 +122,7 @@ class SettingsDialog(QDialog):
                 f.addRow(get)
         else:
             f.addRow(_note(tr("Czytanie zdjęć jest gotowe do pracy. Zdjęcia nie opuszczają Twojego komputera.")))
+            f.addRow(_note(HOMR_CREDIT))
         f.addRow(self.double)
         self.learn = QCheckBox(tr("Ucz się na moich poprawkach"))
         self.learn.setChecked(bool(self.s.get("learn", True)))

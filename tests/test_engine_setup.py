@@ -141,3 +141,35 @@ def test_photo_without_engine_is_explained(monkeypatch):
     monkeypatch.setattr(pipeline, "ENGINES", {n: type("E", (), {"available": lambda self: False})() for n in pipeline.ENGINES})
     with pytest.raises(RuntimeError, match="Ustawienia"):
         pipeline.pick_engine("auto")
+
+
+def test_blocked_by_installer_is_explained(monkeypatch):
+    """Program otwarty z ostatniego okna instalatora 2.1.0 dostawał „os error 448” z radą, żeby sprawdzić internet."""
+    import sys
+    cmd = [sys.executable, "-c", "print('cause: niezaufany punkt instalacji. (os error 448)'); raise SystemExit(2)"]
+    with pytest.raises(es.SetupError) as e:
+        es._run(cmd, dict(os.environ), lambda: False, lambda s: None)
+    assert str(e.value) == es.BLOCKED
+    from altextractor.core.paths import CONFIG_DIR
+    assert es.BLOCKED in (CONFIG_DIR / "lang" / "en.json").read_text(encoding="utf-8")
+
+
+def test_installer_does_not_pass_its_guard():
+    iss = (es.Path(__file__).resolve().parent.parent / "scripts" / "installer.iss").read_text(encoding="utf-8-sig")
+    assert "\nRedirectionGuard=no\n" in iss.replace("\r\n", "\n")
+
+
+def test_reader_process_is_not_slowed_down():
+    """Bez tego Windows 11 traktuje czytnik bez okna jako pracę w tle i czyta stronę ponad dwa razy dłużej."""
+    import inspect
+    import subprocess
+    import sys
+    from altextractor.omr import base
+    if sys.platform != "win32" or sys.getwindowsversion().build < 22000:
+        pytest.skip("dotyczy Windows 11")
+    p = subprocess.Popen([sys.executable, "-c", "input()"], stdin=subprocess.PIPE, creationflags=base.NO_WINDOW)
+    try:
+        assert base.full_speed(p)
+    finally:
+        p.communicate(b"\n", timeout=20)
+    assert "full_speed(proc)" in inspect.getsource(base.OMREngine._run)

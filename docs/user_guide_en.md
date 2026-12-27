@@ -22,7 +22,7 @@ No sheet music at hand? In the first step click **Try the program with the carol
 3. Enter the title and click your voice: soprano, alto, tenor or bass.
 4. Click **Read the music**.
 
-The first time, the program asks whether to download the photo reading add-on (about 300 MB). After that it works offline.
+The program reads photos on your computer and does not need the internet for it.
 
 Is your music in a program like MuseScore, Sibelius or Finale? Save it as MusicXML and add that file. Nothing has to be
 recognised from a photo then, so the result is much more reliable.
