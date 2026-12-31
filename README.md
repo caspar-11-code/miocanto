@@ -17,6 +17,7 @@ only that part.
 - Reads slurs, repeats and endings, and plays them in the right order.
 - Marks the measures that look wrong and shows them next to the photo.
 - Lets you correct notes, slurs, lyrics, the clef and the key with buttons below the music. Every change can be undone.
+- Saves your work as you go. After a power cut or a sudden shutdown you come back to the same piece and measure.
 - Has seven sounds: piano, grand piano, organ, flute, violin and two choir sounds.
 - Makes a video for your phone: the score of your voice and the recording in one file, with the note being sung
   highlighted. Send it to yourself in Telegram or WhatsApp and play it right in the chat.

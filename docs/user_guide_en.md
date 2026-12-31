@@ -48,7 +48,8 @@ and click **Prepare all**. Finally open each piece and check it.
 The program can be wrong, so compare the result with the page. The photo is on the left, your voice on the right. Click a measure on
 one side and the program shows the same measure on the other.
 
-- **Coloured measures** are doubtful. Red is a serious doubt, yellow a minor one.
+- **Coloured measures** are doubtful. Red is a serious doubt, yellow a minor one. The program also marks measures it was not sure
+  about itself, and measures where it changed note lengths to match the time signature. Compare them with the sheet.
 - **Next measure** leads you through these places. When the measure is fine, click **✔ This measure is right**.
 - **Play** (or the space bar) plays from the selected place. **Loop measure** repeats one measure, the slider changes the tempo.
 
@@ -64,6 +65,12 @@ Click a note and use the buttons below the music:
 
 **Undo** takes back a mistake. Your corrections are saved automatically.
 
+### After a power cut or a sudden shutdown
+
+Start the program again. It returns to the same piece and measure, with your corrections saved. An interrupted reading goes on from
+the page where it stopped. Photos that were waiting to be read and the list of pieces stay too. You can only lose what you were
+doing at the very last moment.
+
 ### The program learns from your corrections
 
 - **The same piece again.** When you add a piece you have already corrected, for example from a better photo, the program puts your
@@ -75,6 +82,9 @@ The program only uses measures that you corrected or approved with **✔ This me
 you to check. Your corrections never leave your computer. You can turn this off in **Settings → Reading photos**.
 
 Corrections in one piece do not make the program better at reading a completely different piece.
+
+Pages you have checked in full stay in the folder of the piece, together with the first reading. They are a model for trying out the
+next version of the program. If you delete the folder of the piece, the model is deleted with it.
 
 ### The program picked the wrong voice
 

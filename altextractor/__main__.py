@@ -160,7 +160,7 @@ def main() -> int:
     setup_logging()
     log = logging.getLogger("altextractor")
     log.info("Start %s %s, argumenty: %s", APP_NAME, VERSION, sys.argv[1:])
-    from PySide6.QtCore import QTimer
+    from PySide6.QtCore import Qt, QTimer
     from PySide6.QtWidgets import QApplication
     if sys.platform == "win32":
         try:
@@ -179,8 +179,10 @@ def main() -> int:
     theme.apply_theme(app, load_settings().get("theme", "dark"))
     app.setWindowIcon(theme.app_icon())
     files = [a for a in sys.argv[1:] if not a.startswith("-")]
-    win = MainWindow(files)
+    app.main_window = win = MainWindow(files)
     win.show()
+    win.start_session(come_back=not files)
+    app.commitDataRequest.connect(lambda _m: app.main_window.windows_ending(), Qt.DirectConnection)
     QTimer.singleShot(400, lambda: first_run_check(win))
     return app.exec()
 

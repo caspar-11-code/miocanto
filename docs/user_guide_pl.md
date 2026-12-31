@@ -49,7 +49,8 @@ Kliknij **Więcej opcji**, potem **Dodaj do listy**, i dodaj następny utwór. G
 Program może się pomylić, dlatego porównaj odczyt z kartką. Po lewej widzisz zdjęcie, po prawej swój głos. Kliknij takt po jednej
 stronie, a program pokaże ten sam takt po drugiej.
 
-- **Kolorowe takty** budzą wątpliwości. Czerwony kolor to duża wątpliwość, żółty mniejsza.
+- **Kolorowe takty** budzą wątpliwości. Czerwony kolor to duża wątpliwość, żółty mniejsza. Program zaznacza też takty, których sam
+  nie był pewny, i takty, w których zmienił wartość nut, żeby zgadzały się z metrum. Porównaj je z kartką.
 - **Następny takt** prowadzi po kolei przez te miejsca. Gdy takt się zgadza, kliknij **✔ Ten takt jest dobry**.
 - **Odtwórz** (albo spacja) gra od zaznaczonego miejsca. **Powtarzaj takt** gra jeden takt w kółko, a suwak zmienia tempo.
 
@@ -65,6 +66,12 @@ Kliknij nutę i użyj przycisków pod nutami:
 
 Pomyłkę cofa przycisk **Cofnij**. Poprawki zapisują się same.
 
+### Gdy zgaśnie prąd albo komputer nagle się wyłączy
+
+Uruchom program jeszcze raz. Wróci do tego samego utworu i taktu, z zapisanymi poprawkami. Przerwany odczyt dokończy od strony,
+na której stanął. Zostają też zdjęcia, które czekały na odczyt, i lista utworów. Przepaść może tylko to, co było robione
+w ostatniej chwili przed wyłączeniem.
+
 ### Program uczy się na poprawkach
 
 - **Ten sam utwór drugi raz.** Gdy dodasz utwór, który był już poprawiany, na przykład z lepszego zdjęcia, program wstawi w nim
@@ -76,6 +83,9 @@ Program korzysta tylko z taktów poprawionych albo zatwierdzonych przyciskiem **
 zaznacza do sprawdzenia. Poprawki nie opuszczają Twojego komputera. Wyłączysz to w **Ustawienia → Czytanie zdjęć**.
 
 Poprawki z jednego utworu nie sprawiają, że program lepiej przeczyta zupełnie inny utwór.
+
+Strony, które sprawdzisz w całości, zostają w folderze utworu razem z pierwszym odczytem. To wzór, na którym można wypróbować
+następną wersję programu. Gdy skasujesz folder utworu, wzór zniknie razem z nim.
 
 ### Program wziął nie ten głos
 

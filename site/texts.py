@@ -5,7 +5,7 @@ EN = {
     "title": "your part, at your pace",
     "meta": "{app} reads choir sheet music from a photo or PDF, finds your voice and makes practice recordings and a clean score "
             "of your part. Runs on your own Windows computer, free for noncommercial use. Try the step-by-step demo.",
-    "skip": "Skip to the demo", "nav_label": "Main", "nav_demo": "Demo", "nav_features": "What it does",
+    "skip": "Skip to the demo", "nav_label": "Main", "home": "Games Theory: all games and apps", "others": "See our other games and apps", "nav_demo": "Demo", "nav_features": "What it does",
     "nav_limits": "What it can’t do", "nav_download": "Download", "nav_contact": "Contact",
     "h1": "Your part, at your pace",
     "lead": "You sing in a choir after work and sheet music isn’t always easy? Take a photo of it. {app} picks out your voice and "
@@ -103,7 +103,10 @@ EN = {
     "get_h": "Get it for Windows",
     "get_p": "This is a beta: the program works, and we are still testing and improving it. If something goes wrong, "
              "<a href=\"#contact\">tell us</a>.",
-    "get_button": "Download the installer", "get_repo": "Code and releases on GitHub", "get_ver": "Version", "get_how": "How to install it",
+    "get_button": "Download the installer", "get_repo": "Code and releases on GitHub", "get_ver": "Version",
+    "get_new": "New: after a power cut you come back to the same measure. The program also marks doubtful measures more accurately and corrects "
+               "some rhythm mistakes itself. It always marks what it changed, so you can check it.",
+    "get_how": "How to install it",
     "get_steps": [
         ("Open the downloaded file", "No administrator rights needed. The program speaks English and Polish."),
         ("If Windows shows a blue warning", "The installer has no paid digital signature yet. Click “More info”, then “Run anyway”."),
@@ -150,7 +153,7 @@ PL = {
     "title": "Twoja partia, Twoje tempo",
     "meta": "{app} czyta nuty chóralne ze zdjęcia lub PDF, znajduje Twój głos i robi nagrania do ćwiczenia oraz czyste nuty Twojej "
             "partii. Działa na Twoim komputerze z Windows, bezpłatnie do użytku niezarobkowego. Zobacz demo krok po kroku.",
-    "skip": "Przejdź do demo", "nav_label": "Główne", "nav_demo": "Demo", "nav_features": "Co potrafi",
+    "skip": "Przejdź do demo", "nav_label": "Główne", "home": "Games Theory: wszystkie gry i aplikacje", "others": "Zobacz inne gry i aplikacje", "nav_demo": "Demo", "nav_features": "Co potrafi",
     "nav_limits": "Czego nie potrafi", "nav_download": "Pobierz", "nav_contact": "Kontakt",
     "h1": "Twoja partia, Twoje tempo",
     "lead": "Śpiewasz w chórze po pracy, a z nutami bywa różnie? Zrób im zdjęcie. {app} wyjmie z nich Twój głos i zagra go tyle razy, "
@@ -250,7 +253,10 @@ PL = {
     "get_h": "Pobierz na Windows",
     "get_p": "To wersja beta: program działa, a my wciąż go sprawdzamy i poprawiamy. Jeśli coś pójdzie nie tak, "
              "<a href=\"#contact\">daj nam znać</a>.",
-    "get_button": "Pobierz instalator", "get_repo": "Kod i wydania na GitHubie", "get_ver": "Wersja", "get_how": "Jak zainstalować",
+    "get_button": "Pobierz instalator", "get_repo": "Kod i wydania na GitHubie", "get_ver": "Wersja",
+    "get_new": "Nowe: po zaniku prądu wracasz do tego samego taktu. Program trafniej zaznacza też niepewne takty, a część pomyłek w rytmie "
+               "poprawia sam. To, co zmienił, zawsze oznacza do sprawdzenia.",
+    "get_how": "Jak zainstalować",
     "get_steps": [
         ("Otwórz pobrany plik", "Bez uprawnień administratora. Program działa po polsku i po angielsku."),
         ("Gdy Windows pokaże niebieskie ostrzeżenie", "Instalator nie ma jeszcze płatnego podpisu cyfrowego. Kliknij „Więcej informacji”, "

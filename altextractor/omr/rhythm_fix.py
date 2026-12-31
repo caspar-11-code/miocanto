@@ -22,6 +22,8 @@ ALTERNATIVES = {
 }
 NAMES = {F(6): "cała z kropką", F(4): "cała nuta", F(3): "półnuta z kropką", F(2): "półnuta",
          F(3, 2): "ćwierćnuta z kropką", F(1): "ćwierćnuta", F(1, 2): "ósemka"}
+NOTES = ("Odczyt: poprawiono wartość nuty", "Odczyt: poprawiono rytm", "Odczyt: połączono dwa niepełne takty",
+         "Odczyt: skrócono takt", "Odczyt: dodano brakującą pauzę")       # początki uwag o zmianach rytmu
 MARGIN = 0.35            # o tyle najlepsza poprawka musi wygrywać z następną
 
 
@@ -206,8 +208,21 @@ def _apply(m, items: list[_Item], text: str) -> None:
             if e.isRest and getattr(e.style, "hideObjectOnPrint", False):
                 box.remove(e)
     m.coreElementsChanged()
+    add_note(m, text)
+
+
+def count_changed(piece: dict) -> int:
+    """W ilu taktach tego głosu program zmienił rytm."""
+    return sum(any(part.startswith(NOTES) for f in m.get("flags") or [] for part in f.split("; ")) for m in piece["measures"])
+
+
+def add_note(m, text: str) -> None:
+    """Uwaga do taktu, która po wyodrębnieniu głosu staje się jego ostrzeżeniem."""
     old = m.editorial.get("altxFix") if m.hasEditorialInformation else None
-    m.editorial.altxFix = f"{old}; {text}" if old else text
+    if not old:
+        m.editorial.altxFix = text
+    elif text not in old:
+        m.editorial.altxFix = f"{old}; {text}"
 
 
 def _bars(part) -> tuple[list, list[Fraction]]:

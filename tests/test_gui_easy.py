@@ -183,3 +183,51 @@ def test_phone_film_can_be_copied_for_a_messenger(app, tmp_path):  # noqa: F811
     QApplication.clipboard().setText(old)
     w.close()
     assert [u.toLocalFile() for u in urls] == [f.as_posix()]
+
+
+@pytest.mark.parametrize("lang", ["pl", "en"])
+def test_choices_say_what_they_are_good_for(app, monkeypatch, lang):  # noqa: F811
+    """Pod listą metod i modeli stoi jedno zdanie „do czego”, zmienia się z wyborem, a metody, której nie ma, nie da się wybrać."""
+    from altextractor.app.hybrid_dialog import efforts, model_hints
+    from altextractor.app.settings_dialog import SettingsDialog
+    from altextractor.app.widgets.choice_hint import _Hint
+    from altextractor.core.paths import default_settings
+    from altextractor.hybrid.api_client import MODEL_HINTS, MODELS
+    from altextractor.omr.base import ENGINES
+    i18n.set_language(lang)
+    try:
+        for name, engine in ENGINES.items():
+            monkeypatch.setattr(engine, "available", lambda name=name: name != "oemer")
+        dlg = SettingsDialog({**default_settings(), "omr_engine": "oemer"})
+        assert dlg.engine.currentData() == "auto", "zapisana metoda, której już nie ma, wraca do automatycznej"
+        hint, seen = dlg.engine.parentWidget().findChild(_Hint), set()
+        for i in range(dlg.engine.count()):
+            name = dlg.engine.itemData(i)
+            assert dlg.engine.model().item(i).isEnabled() == (name != "oemer")
+            dlg.engine.setCurrentIndex(i)
+            assert hint.text() and dlg.engine.accessibleDescription() == hint.text()
+            seen.add(hint.text())
+        assert len(seen) == len(ENGINES) + 1, "każda pozycja ma własny opis"
+        assert set(MODEL_HINTS) == set(MODELS) and len(set(model_hints().values())) == len(MODELS)
+        if lang == "en":
+            texts = [*seen, *model_hints().values(), *efforts().values(), *(dlg.engine.itemText(i) for i in range(dlg.engine.count()))]
+            assert not [t for t in texts if set(t) & set("ąćęłńóśźż")]
+        dlg.close()
+    finally:
+        i18n.set_language(None)
+
+
+def test_instruction_fields_are_visible_in_english(app):  # noqa: F811
+    """„<TITLE>” wygląda dla Qt jak znacznik HTML i kiedyś ucinało opis pól polecenia dla asystenta."""
+    from PySide6.QtCore import Qt
+    from PySide6.QtWidgets import QLabel
+    from altextractor.app.hybrid_dialog import claude_settings_tab
+    from altextractor.core.paths import default_settings
+    i18n.set_language("en")
+    try:
+        tab = claude_settings_tab(default_settings())
+        page = tab[1] if isinstance(tab, (tuple, list)) else tab
+        label = next(x for x in page.findChildren(QLabel) if "<TITLE>" in x.text())
+        assert label.textFormat() == Qt.PlainText
+    finally:
+        i18n.set_language(None)

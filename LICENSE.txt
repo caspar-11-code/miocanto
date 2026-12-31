@@ -3,6 +3,7 @@ Required Notice: Copyright 2026 Kacper (KWH), https://gamestheory.org/miocanto/
 Commercial use needs a separate license from the author: https://gamestheory.org/miocanto/#contact
 
 Programs and libraries made by others (see the "licenses" folder) keep their own licenses.
+One file, altextractor/omr/reader/homr_reader.py, works inside the homr music reader and is licensed under AGPL-3.0, like homr.
 
 # PolyForm Noncommercial License 1.0.0
 

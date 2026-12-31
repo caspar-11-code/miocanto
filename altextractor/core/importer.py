@@ -104,7 +104,8 @@ def read_lines(proj: Project, settings: dict, progress: Callable[[int, str], Non
 
 def import_project(proj: Project, settings: dict, progress: Callable[[int, str], None] | None = None,
                    cancelled: Callable[[], bool] | None = None, engine: str | None = None,
-                   reuse: bool = False) -> ImportResult:
+                   reuse: bool = False, resume: bool = False) -> ImportResult:
+    """reuse: nie czytaj zdjęć ponownie (inny głos z tych samych nut). resume: dokończ przerwany odczyt."""
     srcs = proj.source_paths()
     kind = classify(srcs)
     proj.kind = kind
@@ -134,11 +135,14 @@ def import_project(proj: Project, settings: dict, progress: Callable[[int, str],
     else:
         from ..omr.pipeline import run_omr
         from .learning import after_reading, keep_corrections, load_lessons
+        from .verified import keep_verified
         images = [p for p in srcs if p.suffix.lower() in IMAGES]
+        if settings.get("learn", True) and not proj.unfinished():
+            keep_verified(proj)             # zanim nowy odczyt zastąpi stary
         keep_corrections(proj.work)
         lessons = load_lessons(proj.voice, [proj.dir]) if settings.get("learn", True) else []
         run = run_omr(images, proj.work, proj.voice, engine or settings.get("omr_engine", "auto"), proj.title,
-                      settings.get("device", "auto"), True, progress, cancelled, reuse=reuse,
+                      settings.get("device", "auto"), True, progress, cancelled, reuse=reuse, resume=resume,
                       double_check=bool(settings.get("omr_double_check")))
         piece = run.piece
         lines = run.lines

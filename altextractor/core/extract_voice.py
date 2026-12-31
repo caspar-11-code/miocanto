@@ -403,6 +403,16 @@ def _fill_gaps(raw: list[RawEv], length: Fraction) -> list[RawEv]:
 UNISON_NOTE = "jedna linia na wspólnej pięciolinii – przyjęto unisono"
 
 
+def _touched(m, position: str, moved: list[tuple], fifths: int, respell: bool) -> bool:
+    """Czy naprawa rytmu dotyczy tego głosu, a nie sąsiada z tej samej pięciolinii. `moved`: (początek, długość, klasa wysokości
+    albo None dla pauzy). Gdy nie da się tego rozstrzygnąć, odpowiedź brzmi „tak”: lepiej oznaczyć takt niepotrzebnie."""
+    def mine(pos: str) -> bool:
+        evs, _ = voice_in_measure(m, pos, fifths, respell, True)
+        return any(e.offset == start and (e.is_rest and e.dur == dur if pc is None else
+                                          any((x - pc) % 12 in (0, 1, 11) for x in e.midis)) for start, dur, pc in moved for e in evs)
+    return mine(position) or not mine("lower" if position == "upper" else "upper")
+
+
 def voice_in_measure(m, position: str, fifths: int, respell: bool, combined: bool) -> tuple[list[RawEv], list[str]]:
     """Zdarzenia wybranego głosu w takcie + notatki (flagi) o niepewności."""
     notes: list[str] = []
@@ -763,6 +773,12 @@ def score_to_piece(score, voice: str = "A", source: str = "", respell: bool = Fa
         meas["events"] = raw_to_events(raw, length)
         if m.hasEditorialInformation and m.editorial.get("altxFix"):
             notes.append(m.editorial.altxFix)
+        if m.hasEditorialInformation and m.editorial.get("altxRepair"):
+            text, moved = m.editorial.altxRepair
+            if not combined or src.position == "all" or _touched(m, src.position, moved, fifths, respell):
+                notes.append(text)
+        if m.hasEditorialInformation and m.editorial.get("altxDoubt") is not None:
+            meas["doubt"] = m.editorial.altxDoubt
         if notes:
             meas["flags"] = list(dict.fromkeys(notes))
             meas["confidence"] = "medium"

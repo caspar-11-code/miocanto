@@ -14,13 +14,13 @@ from __future__ import annotations
 
 import json
 import re
-import shutil
 from dataclasses import asdict, dataclass, field
 from datetime import datetime
 from pathlib import Path
 
 from .model import load_piece, save_piece
 from .paths import user_dir
+from .safe_file import backup_of, copy, exists, read_json, write_json
 
 PROJECT_FILE = "projekt.json"
 SUBDIR = "projekt"
@@ -82,7 +82,7 @@ class Project:
 
     def save_lines(self, lines: list[dict]) -> None:
         """Wszystkie linie partytury z ostatniego odczytu – do ręcznego wskazania partii głosu."""
-        self.lines_path.write_text(json.dumps(lines, ensure_ascii=False), encoding="utf-8")
+        write_json(self.lines_path, lines, indent=None)
 
     def load_lines(self) -> list[dict]:
         try:
@@ -102,11 +102,15 @@ class Project:
         self.work.mkdir(parents=True, exist_ok=True)
         data = asdict(self)
         data.pop("folder")
-        (self.work / PROJECT_FILE).write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
+        write_json(self.work / PROJECT_FILE, data, keep=True)
         history_touch(self)
 
+    def unfinished(self) -> bool:
+        """Pierwszy odczyt został przerwany (zamknięcie programu, brak prądu), więc gotowe strony można wykorzystać."""
+        return self.status == "nowy"
+
     def has_piece(self) -> bool:
-        return self.piece_path.exists()
+        return exists(self.piece_path)
 
     def load_piece(self) -> dict:
         return load_piece(self.piece_path)
@@ -121,13 +125,15 @@ class Project:
         while dst.exists():
             dst = self.work / f"piece_z_innego_utworu_{k}.json"
             k += 1
-        self.piece_path.replace(dst)
+        save_piece(self.load_piece(), dst)
+        for p in (self.piece_path, backup_of(self.piece_path)):
+            p.unlink(missing_ok=True)
         return dst
 
     def save_piece(self, piece: dict, original: bool = False) -> None:
-        save_piece(piece, self.piece_path)
-        if original:
+        if original:                    # najpierw odczyt: po przerwie w tym miejscu utwór czyta się jeszcze raz, a nie miesza
             save_piece(piece, self.omr_piece_path)
+        save_piece(piece, self.piece_path, keep=True)
 
     def settings_for(self, settings: dict) -> dict:
         s = dict(settings)
@@ -172,7 +178,7 @@ def create_project(title: str, voice: str, files: list[str | Path], settings: di
         while dst.exists():
             dst = proj.input_dir / f"{src.stem}_{k}{src.suffix}"
             k += 1
-        shutil.copy2(src, dst)
+        copy(src, dst)
         proj.sources.append(dst.name)
     proj.save()
     return proj
@@ -181,9 +187,9 @@ def create_project(title: str, voice: str, files: list[str | Path], settings: di
 def load_project(folder: str | Path) -> Project:
     folder = Path(folder)
     p = folder / SUBDIR / PROJECT_FILE
-    if not p.exists():
+    if not exists(p):
         raise FileNotFoundError(f"W tym folderze nie ma utworu z tego programu: {folder}")
-    data = json.loads(p.read_text(encoding="utf-8"))
+    data = read_json(p)
     fields = Project.__dataclass_fields__
     return Project(str(folder), **{k: v for k, v in data.items() if k in fields and k != "folder"})
 
@@ -194,12 +200,9 @@ def history_path() -> Path:
 
 
 def history_load() -> list[dict]:
-    p = history_path()
-    if not p.exists():
-        return []
     try:
-        items = json.loads(p.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError):
+        items = read_json(history_path())
+    except (OSError, ValueError):
         return []
     out, seen = [], set()
     for it in items:
@@ -217,7 +220,7 @@ def history_load() -> list[dict]:
 
 
 def _history_save(items: list[dict]) -> None:
-    history_path().write_text(json.dumps(items, ensure_ascii=False, indent=1), encoding="utf-8")
+    write_json(history_path(), items, keep=True)
 
 
 def history_touch(proj: Project) -> None:

@@ -15,8 +15,9 @@ from .boxes import read_merged, save_boxes, spread_file, spread_rows
 from .preprocess import imwrite, load_pages, preprocess
 from .regroup import regroup_score
 from .accidentals import drop_invented, flag_score
+from .doubts import flag_doubts, tag_doubts
 from .repeats import check_open_repeats, refine_form, tag_positions
-from .rhythm_fix import drop_stray_time, fix_score
+from .rhythm_fix import count_changed, drop_stray_time, fix_score
 
 log = logging.getLogger(__name__)
 DEFAULT_ORDER = ["homr", "audiveris", "oemer"]   # kolejność według tests/benchmark_omr.py
@@ -156,7 +157,7 @@ def drop_part_names(score) -> None:
 
 
 def _parse_homr(mx: Path, image: Path, page: int, warnings: list[str]):
-    """Odczyt homr + poprawki znane z tego silnika: nazwy partii, wymyślone znaki chromatyczne, położenie taktów."""
+    """Odczyt homr + to, co wiadomo o tym silniku: nazwy partii, wymyślone znaki chromatyczne, położenie taktów, niepewność."""
     from music21 import converter
     changes: list[dict] = []
     try:
@@ -166,6 +167,10 @@ def _parse_homr(mx: Path, image: Path, page: int, warnings: list[str]):
     sc = converter.parseData(text, format="musicxml") if changes else converter.parse(str(mx))
     drop_part_names(sc)
     tag_positions(sc, mx)
+    try:
+        tag_doubts(sc, mx)
+    except Exception:  # noqa: BLE001 – opis wahań to dodatek, bez niego odczyt działa jak dawniej
+        log.warning("Opis wahań czytnika, strona %s", page, exc_info=True)
     flag_score(sc, changes)
     return sc
 
@@ -175,11 +180,12 @@ def run_omr(sources: list[Path], work: Path, voice: str = "A", engine: str | Non
             progress: Callable[[int, str], None] | None = None,
             cancelled: Callable[[], bool] | None = None,
             pages: list[PageInfo] | None = None, reuse: bool = False,
-            double_check: bool = False, second_look: bool = True) -> OMRRun:
+            double_check: bool = False, second_look: bool = True, resume: bool = False) -> OMRRun:
     """second_look: stronę, na której wiele taktów się nie zgadza, przeczytaj jeszcze raz z nieobrobionego zdjęcia.
     double_check: czytaj tak wszystkie strony i oznacz różnice.
     reuse=True: jeśli odczyt strony tym silnikiem już istnieje w work/omr/<silnik>, nie powtarzaj OMR
-    (np. zmiana głosu w gotowym projekcie)."""
+    (np. zmiana głosu w gotowym projekcie).
+    resume=True: odczyt został przerwany w połowie. Strony już przeczytane zostają, reszta idzie jak w zwykłym odczycie."""
     from music21 import converter
 
     from ..core.extract_voice import VoiceNotFound, detect_layout, score_lines, tag_slurs
@@ -202,14 +208,13 @@ def run_omr(sources: list[Path], work: Path, voice: str = "A", engine: str | Non
                 pg.image = wide              # ta strona została odczytana z rozsuniętymi rzędami
             else:
                 wide.unlink()
-        old = sorted(out_dir.glob(f"{Path(pg.image).stem}.{eng.name}*.*")) if reuse and out_dir.exists() else []
-        old = [p for p in old if p.suffix.lower() in (".mxl", ".musicxml", ".xml")]
+        old = _already_read(out_dir, pg.image, eng.name) if reuse or resume else []
         if old:
             res = OMRResult(engine=eng.name, ok=True, musicxml=old)
         else:
             res = eng.recognize(pg.image, out_dir, device, cancelled)
-            if res.ok and eng.name == "homr" and not (cancelled and cancelled()):
-                res = _fix_merged_rows(eng, pg, res, out_dir, device, cancelled, k + 1, warnings)
+        if res.ok and eng.name == "homr" and not (old and reuse) and not (cancelled and cancelled()):
+            res = _fix_merged_rows(eng, pg, res, out_dir, device, cancelled, k + 1, warnings)
         pg.seconds, pg.musicxml = res.seconds, res.musicxml
         broken = broken or res.broken
         if not res.ok:
@@ -231,10 +236,7 @@ def run_omr(sources: list[Path], work: Path, voice: str = "A", engine: str | Non
                                     f"nie pasują (zostało {last_time}).")
                 last_time = next((t.ratioString for t in reversed(list(rr.score.parts[0].recurse().getElementsByClass(
                     "TimeSignature")))), last_time)
-                fixed = fix_score(rr.score, merge=not rr.changed)
-                if fixed:
-                    warnings.append(f"Strona {k + 1}: w {fixed} taktach poprawiono wartość nuty według metrum – "
-                                    "takty oznaczone do sprawdzenia.")
+                fix_score(rr.score, merge=not rr.changed)
                 layout = detect_layout(rr.score)
                 found = score_lines(rr.score, voice, layout=layout)
                 off = sum(len(x["measures"]) for x in page_parts)
@@ -247,6 +249,10 @@ def run_omr(sources: list[Path], work: Path, voice: str = "A", engine: str | Non
                         raise
                     # nie wiadomo, która linia to ten głos – weź pierwszą i poproś o wskazanie właściwej
                     p, w = _first_line_piece(found[0], voice, n_meas)
+                fixed = count_changed(p)
+                if fixed:
+                    warnings.append(f"Strona {k + 1}: w {fixed} taktach poprawiono wartość nuty według metrum – "
+                                    "takty oznaczone do sprawdzenia.")
                 for a, b, txt in rr.uncertain:
                     for mi in range(a, min(b, len(p["measures"]) - 1) + 1):
                         _flag(p["measures"][mi], txt)
@@ -300,10 +306,18 @@ def run_omr(sources: list[Path], work: Path, voice: str = "A", engine: str | Non
     warnings += validate_piece(piece, voice, reset=False)
     if second_look and use_preprocess and eng.name == "homr" and not (cancelled and cancelled()):
         _second_look(eng, sources, pages, work, piece, voice, title, device, progress, cancelled, reuse, double_check,
-                     warnings)
+                     warnings, resume)
+    flag_doubts(piece)
     if progress:
         progress(100, "Odczyt zakończony")
     return OMRRun(piece, pages, eng.name, warnings, summary(piece), time.time() - t0, lines)
+
+
+def _already_read(out_dir: Path, image: Path, engine: str) -> list[Path]:
+    """Zapisany wynik czytnika dla tego obrazu (Audiveris potrafi zapisać jedną stronę w kilku plikach)."""
+    main = f"{Path(image).stem}.{engine}"
+    found = [p for p in sorted(out_dir.glob(f"{main}*.*")) if p.suffix.lower() in (".mxl", ".musicxml", ".xml")]
+    return found if any(p.stem == main for p in found) else []        # bez pliku głównego zapis został przerwany
 
 
 def _hard_pages(pages: list[PageInfo], piece: dict) -> list[int]:
@@ -319,7 +333,7 @@ def _hard_pages(pages: list[PageInfo], piece: dict) -> list[int]:
 
 
 def _second_look(eng, sources, pages: list[PageInfo], work: Path, piece: dict, voice: str, title: str, device: str,
-                 progress, cancelled, reuse: bool, everything: bool, warnings: list[str]) -> None:
+                 progress, cancelled, reuse: bool, everything: bool, warnings: list[str], resume: bool = False) -> None:
     """Drugi odczyt z nieobrobionych zdjęć. Takt, który w pierwszym odczycie się nie zgadza, a w drugim jest poprawny,
     zostaje wzięty z drugiego (z flagą). Przy dokładnym sprawdzaniu (everything) oznacza też wszystkie różnice."""
     from ..core.compare import compare_pieces
@@ -344,7 +358,7 @@ def _second_look(eng, sources, pages: list[PageInfo], work: Path, piece: dict, v
                          "Dokładne sprawdzanie: drugi odczyt z nieobrobionych zdjęć…")
             try:
                 second = run_omr(sources, out, voice, eng.name, title, device, True, None, cancelled, pages=[raw[k]],
-                                 reuse=reuse, second_look=False).piece
+                                 reuse=reuse, second_look=False, resume=resume).piece
             except Exception as exc:  # noqa: BLE001 – drugi odczyt jest tylko pomocniczy
                 log.warning("Drugi odczyt strony %s: %s", k + 1, exc)
                 if everything:

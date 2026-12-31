@@ -21,3 +21,4 @@ NAGRANIA I NUTY, które robisz programem, są Twoje. Zadbaj tylko o to, żeby mi
 BEZ GWARANCJI. Odczyt nut ze zdjęcia zawiera błędy, więc porównaj wynik z kartką, zanim z niego skorzystasz.
 
 PROGRAMY I BIBLIOTEKI INNYCH AUTORÓW mają własne licencje. Są w folderze „licenses” zainstalowanego programu.
+Jeden plik, altextractor/omr/reader/homr_reader.py, działa wewnątrz czytnika nut homr i jest na licencji AGPL-3.0, tak jak homr.

@@ -9,6 +9,7 @@ from functools import lru_cache
 from pathlib import Path
 
 from ..appinfo import APP_NAME, LEGACY_NAME
+from .safe_file import write_json
 
 PKG_DIR = Path(__file__).resolve().parent.parent          # .../altextractor
 CONFIG_DIR = PKG_DIR / "config"
@@ -111,6 +112,15 @@ def load_json_config(name: str) -> dict:
         return json.load(f)
 
 
+def state_dir() -> Path:
+    """Stan otwartego okna (co wrócić po nagłym wyłączeniu). Dotyczy tylko tego komputera, więc nie leży w Dokumentach,
+    które bywają wspólne dla kilku komputerów (OneDrive)."""
+    env, local = os.environ.get("ALTEXTRACTOR_USERDIR"), os.environ.get("LOCALAPPDATA")
+    d = Path(env) if env else Path(local) / APP_NAME if local else user_dir()
+    d.mkdir(parents=True, exist_ok=True)
+    return d
+
+
 def settings_path() -> Path:
     return user_dir() / "settings.json"
 
@@ -130,8 +140,7 @@ def load_settings() -> dict:
 def save_settings(settings: dict) -> None:
     defaults = load_json_config("defaults.json")
     diff = {k: v for k, v in settings.items() if defaults.get(k) != v}
-    with open(settings_path(), "w", encoding="utf-8") as f:
-        json.dump(diff, f, ensure_ascii=False, indent=1)
+    write_json(settings_path(), diff)
 
 
 def default_settings() -> dict:

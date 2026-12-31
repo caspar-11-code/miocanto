@@ -13,6 +13,7 @@ APP = info["APP_NAME"]
 
 datas = [
     (str(PKG / "config"), "altextractor/config"),
+    (str(PKG / "omr" / "reader"), "altextractor/omr/reader"),       # uruchamia go Python czytnika, nie program
     (str(PKG / "app" / "theme" / "icon.ico"), "altextractor/app/theme"),
     (str(PKG / "app" / "theme" / "*.png"), "altextractor/app/theme"),
 ]

@@ -13,6 +13,7 @@ from ..core.paths import default_settings, tools_dir, user_dir
 from ..omr.engine_setup import can_install
 from .engine_dialog import engine_missing, offer_engine
 from .sounds import sound_combo
+from .widgets.choice_hint import with_hint
 
 
 def _combo(items: dict, value) -> QComboBox:
@@ -128,10 +129,13 @@ class SettingsDialog(QDialog):
         self.learn.setChecked(bool(self.s.get("learn", True)))
         f.addRow(self.learn)
         from ..core.learning import learned_summary
+        from ..core.verified import verified_pages
         n, k = learned_summary()
         f.addRow(_note(tr("Gdy drugi raz dodasz ten sam utwór, wrócą w nim poprawione takty. Gdy poprawisz takt, program poszuka "
                           "takiej samej pomyłki w innych miejscach.") + "\n"
-                       + tr("Sprawdzone takty, z których program korzysta: {0} (utwory: {1}). Wszystko zostaje na tym komputerze.").format(n, k)))
+                       + tr("Sprawdzone takty, z których program korzysta: {0} (utwory: {1}). Wszystko zostaje na tym komputerze.").format(n, k)
+                       + "\n" + tr("Sprawdzone strony zostają też w folderach utworów jako wzór, na którym można wypróbować następną "
+                                   "wersję programu. Takie strony: {0}.").format(verified_pages())))
 
         self.extra = []
         for title, widget, apply_fn in (extra_tabs or []):
@@ -141,10 +145,18 @@ class SettingsDialog(QDialog):
         # --- zaawansowane
         f = page(tr("Zaawansowane"))
         from ..omr.base import ENGINES
-        eng = {"auto": tr("automatycznie (zalecane: homr)")}
+        eng = {"auto": tr("automatycznie (zalecane)")}
+        ready = {k: e.available() for k, e in ENGINES.items()}
         for k, e in ENGINES.items():
-            eng[k] = tr(e.label) + ("" if e.available() else tr(" – niezainstalowany"))
-        self.engine = _combo(eng, self.s.get("omr_engine", "auto"))
+            eng[k] = tr(e.label) + ("" if ready[k] else tr(" (nie ma na tym komputerze)"))
+        want = self.s.get("omr_engine", "auto")
+        self.engine = _combo(eng, want if ready.get(want) else "auto")      # bez dodatku i tak czyta metoda domyślna
+        for k, ok in ready.items():
+            self.engine.model().item(self.engine.findData(k)).setEnabled(ok)
+        engine_row = with_hint(self.engine, {
+            "auto": tr("Najlepszy wybór dla każdej kartki. Program sam bierze metodę, która w naszych próbach czytała nuty na chór "
+                       "najdokładniej."),
+            **{k: tr(e.hint) for k, e in ENGINES.items()}})
         self.device = _combo({"auto": tr("automatycznie"), "gpu": tr("karta graficzna (CUDA)"), "cpu": tr("procesor (wolniej)")},
                              self.s.get("device", "auto"))
         self.gpu_lbl = _note("…")
@@ -155,7 +167,7 @@ class SettingsDialog(QDialog):
         self.musescore = QLineEdit(self.s.get("musescore_path", ""))
         self.musescore.setPlaceholderText(tr("wykrywany automatycznie"))
         f.addRow(_note(tr("Tych ustawień zwykle nie trzeba ruszać.")))
-        f.addRow(tr("Metoda czytania zdjęć:"), self.engine)
+        f.addRow(tr("Metoda czytania zdjęć:"), engine_row)
         f.addRow(tr("Obliczenia:"), self.device)
         f.addRow(tr("Wykryto:"), self.gpu_lbl)
         f.addRow(tr("Bank brzmień (SoundFont):"), self.sf)

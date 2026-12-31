@@ -3,9 +3,11 @@ from __future__ import annotations
 
 import logging
 import os
+import shutil
 import subprocess
 import tempfile
 import zipfile
+from dataclasses import asdict
 from datetime import datetime
 from pathlib import Path
 
@@ -22,16 +24,18 @@ from ..core.edit import paste_lyrics
 from ..core.i18n import LANGUAGES, language, set_language, system_language, tr
 from ..core.importer import classify, guess_title, import_project
 from ..core.model import VOICE_NAMES_PL, load_piece, measure_label
-from ..core.paths import CONFIG_DIR, load_settings, logs_dir, save_settings, user_dir
+from ..core.paths import CONFIG_DIR, load_settings, logs_dir, save_settings, state_dir, user_dir
 from ..core.project import (Project, create_project, history_forget, history_load, load_project,
                             project_folder_for)
 from ..core.validate import summary, validate_piece
+from ..core.verified import keep_verified
 from . import theme
 from .engine_dialog import offer_engine
 from .qt_language import install_qt_translation
+from .session import Session
 from .sounds import set_sound, sound_combo
 from .widgets.compare_view import ComparePanel
-from .widgets.dropzone import DropZone, dropped_paths
+from .widgets.dropzone import DropZone, InputFile, dropped_paths
 from .widgets.note_toolbar import NoteToolbar
 from .widgets.player import PlayerBar
 from .widgets.score_view import ScoreView
@@ -90,6 +94,22 @@ def muted(text: str) -> QLabel:
     return lab
 
 
+def _forget(item: dict) -> None:
+    """Obrócone i przycięte kopie zdjęć, zrobione tylko na potrzeby listy utworów. Oryginały zostają, gdzie były."""
+    tmp = Path(item.get("tmp") or "")
+    if item.get("tmp") and tmp.parent == state_dir() / "lista":
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+def _interrupted(item: dict) -> Project | None:
+    """Utwór z listy, przy którym program został nagle wyłączony: dokończ go, zamiast zakładać drugi folder."""
+    try:
+        proj = load_project(item["folder"])
+        return proj if proj.status in ("nowy", "odczytany") else None
+    except (KeyError, OSError, ValueError):
+        return None
+
+
 class LyricsDialog(QDialog):
     def __init__(self, parent, verses: int):
         super().__init__(parent)
@@ -133,6 +153,13 @@ class MainWindow(QMainWindow):
         self._save_timer.setSingleShot(True)
         self._save_timer.setInterval(600)
         self._save_timer.timeout.connect(self._autosave)
+        self.session: Session | None = None        # pamięć na wypadek nagłego wyłączenia (start_session)
+        self._doing = ""                           # "odczyt" albo "lista": co wznowić, gdy praca zostanie przerwana
+        self._ending = False                       # Windows właśnie się zamyka
+        self._state_timer = QTimer(self)
+        self._state_timer.setSingleShot(True)
+        self._state_timer.setInterval(400)
+        self._state_timer.timeout.connect(self._save_state)
         self.setWindowTitle(f"{APP_NAME} – " + tr("Twoja partia, Twoje tempo"))
         self.setWindowIcon(theme.app_icon())
         self.setAcceptDrops(True)
@@ -267,6 +294,8 @@ class MainWindow(QMainWindow):
         self.title_edit.setPlaceholderText(tr("np. Hodie Christus natus est"))
         self.title_edit.textChanged.connect(self._update_folder_label)
         self.voice_pick = VoicePicker(self.settings.get("voice", "A"))
+        self.title_edit.textChanged.connect(self._remember)
+        self.voice_pick.changed.connect(self._remember)
         row = QHBoxLayout()
         row.addWidget(QLabel(tr("Tytuł:")))
         row.addWidget(self.title_edit, 1)
@@ -324,6 +353,7 @@ class MainWindow(QMainWindow):
         if has and not self.title_edit.text().strip():
             self.title_edit.setText(guess_title(self.drop.paths()))
         self._update_folder_label()
+        self._remember()
 
     def _update_folder_label(self) -> None:
         if self.custom_folder:
@@ -337,6 +367,7 @@ class MainWindow(QMainWindow):
         if d:
             self.custom_folder = d
             self._update_folder_label()
+            self._remember()
 
     # ------------------------------------------------------------------ krok 2
     def _page_check(self) -> QWidget:
@@ -608,14 +639,17 @@ class MainWindow(QMainWindow):
                     tr(it.get("status", "czeka"))]
             for c, val in enumerate(vals):
                 self.qtable.setItem(r, c, QTableWidgetItem(val))
+        self._remember()
 
     def queue_add_current(self) -> None:
         if not self.drop.files:
             return
         title = self.title_edit.text().strip() or guess_title(self.drop.paths()) or tr(f"Utwór {len(self.queue) + 1}")
-        tmp = Path(tempfile.mkdtemp(prefix="altx_q_"))
+        lists = state_dir() / "lista"            # nie w plikach tymczasowych: Windows sprząta je przy włączaniu
+        lists.mkdir(exist_ok=True)
+        tmp = Path(tempfile.mkdtemp(prefix="utwor_", dir=lists))
         self.queue.append({"title": title, "voice": self.voice_pick.value(),
-                           "files": self.drop.export_for_project(tmp), "status": "czeka"})
+                           "files": self.drop.export_for_project(tmp), "status": "czeka", "tmp": str(tmp)})
         self.drop.clear()
         self.title_edit.clear()
         self._refresh_queue()
@@ -624,7 +658,7 @@ class MainWindow(QMainWindow):
     def _queue_remove(self) -> None:
         r = self.qtable.currentRow()
         if 0 <= r < len(self.queue) and not (self.runner.busy() and self.queue[r].get("status") == "w toku"):
-            self.queue.pop(r)
+            _forget(self.queue.pop(r))
             self._refresh_queue()
 
     def _queue_open(self, *a) -> None:
@@ -650,24 +684,33 @@ class MainWindow(QMainWindow):
                 it["status"] = "w toku"
                 progress(int(100 * k / len(queue)), tr(f"Utwór {k + 1} z {len(queue)}: {it['title']}"))
                 try:
-                    proj = create_project(it["title"], it["voice"], it["files"], settings)
-                    it["folder"] = str(proj.dir)
-                    res = import_project(proj, settings, cancelled=cancelled)
-                    rep = generate_outputs(res.piece, proj.dir, proj.settings_for(settings), cancelled=cancelled)
+                    proj = _interrupted(it)
+                    if proj is None:
+                        proj = create_project(it["title"], it["voice"], it["files"], settings)
+                        it["folder"] = str(proj.dir)
+                    if proj.has_piece() and not proj.unfinished():
+                        piece, quality = proj.load_piece(), proj.quality
+                    else:
+                        res = import_project(proj, settings, cancelled=cancelled, resume=proj.unfinished())
+                        piece, quality = res.piece, res.quality
+                    rep = generate_outputs(piece, proj.dir, proj.settings_for(settings), cancelled=cancelled)
                     proj.outputs = [Path(p).name for p in rep["files"].values() if p]
                     proj.status = "wygenerowany"
+                    if settings.get("learn", True):
+                        keep_verified(proj)
                     proj.save()
-                    s = summary(res.piece)
+                    s = summary(piece)
                     todo = s["low"] + s["medium"]
                     it["status"] = "gotowe" + (f" – {todo} taktów do sprawdzenia" if todo else "") + (
-                        " – trudny zapis, spróbuj odczytu przez asystenta AI" if res.quality.get("suggest_hybrid") else "")
+                        " – trudny zapis, spróbuj odczytu przez asystenta AI" if quality.get("suggest_hybrid") else "")
                 except Exception as exc:  # noqa: BLE001
                     log.exception("kolejka")
                     it["status"] = f"błąd: {exc}"
             return True
 
-        self._run(Task(work), tr("Kilka utworów naraz"), lambda _r: (self._refresh_queue(), self.statusBar().showMessage(
-            tr("Wszystkie utwory z listy są gotowe."), 8000)), on_progress_extra=lambda *_: self._refresh_queue())
+        if self._run(Task(work), tr("Kilka utworów naraz"), lambda _r: (self._refresh_queue(), self.statusBar().showMessage(
+                tr("Wszystkie utwory z listy są gotowe."), 8000)), on_progress_extra=lambda *_: self._refresh_queue()):
+            self._now_doing("lista")
 
     # ================================================================== nawigacja
     def go(self, k: int) -> None:
@@ -685,6 +728,7 @@ class MainWindow(QMainWindow):
             self._refresh_queue()
         if k != 1:
             self.player.stop()
+        self._remember()
 
     def dragEnterEvent(self, e):
         if e.mimeData().hasUrls():
@@ -740,6 +784,7 @@ class MainWindow(QMainWindow):
         return True
 
     def _end_busy(self) -> None:
+        self._now_doing("")
         self.busy_frame.hide()
         QApplication.restoreOverrideCursor()
         self.read_btn.setEnabled(bool(self.drop.files))
@@ -783,18 +828,22 @@ class MainWindow(QMainWindow):
         self._import(proj)
 
     def _import(self, proj: Project, engine: str | None = None, reuse: bool = False, on_fail=None) -> bool:
+        """Odczyt utworu. Pierwszy odczyt, przerwany w połowie, korzysta z gotowych stron."""
         if self.runner.busy():
             QMessageBox.information(self, tr("Chwileczkę"), tr("Program jeszcze pracuje. Poczekaj chwilę albo kliknij „Anuluj”."))
             return False
         self._switch_project(proj)
-        task = Task(import_project, proj, dict(self.settings), engine=engine, reuse=reuse)
+        task = Task(import_project, proj, dict(self.settings), engine=engine, reuse=reuse, resume=proj.unfinished())
 
         def fail(msg, detail):
             if on_fail:
                 on_fail()
             self._import_failed(msg, detail)
 
-        return self._run(task, tr("Odczyt nut"), self._imported, fail)
+        started = self._run(task, tr("Odczyt nut"), self._imported, fail)
+        if started:
+            self._now_doing("odczyt")
+        return started
 
     def _switch_project(self, proj: Project | None) -> None:
         """Zmiana bieżącego projektu. Nuty należą do projektu, z którego pochodzą: poprzednie są zapisywane
@@ -802,6 +851,7 @@ class MainWindow(QMainWindow):
         same = bool(proj and self.project and Path(proj.dir) == Path(self.project.dir))
         self._save_timer.stop()
         self._autosave()
+        self._keep_verified()
         self.project = proj
         if not same:
             self.piece = None
@@ -810,6 +860,7 @@ class MainWindow(QMainWindow):
             self.player.stop()
             self.score.set_piece(None)
             self.compare.set_pages([], {})
+        self._remember()
 
     def _imported(self, res) -> None:
         self.piece = res.piece
@@ -953,6 +1004,7 @@ class MainWindow(QMainWindow):
         elif meas.get("checked"):
             txt += tr(" · sprawdzony ✔")
         self.measure_info.setText(txt)
+        self._remember()
 
     def _edited(self, mi: int) -> None:
         self.player.piece_changed()
@@ -968,6 +1020,11 @@ class MainWindow(QMainWindow):
                 self.project.save()
             except OSError as exc:
                 self.statusBar().showMessage(tr(f"Nie udało się zapisać poprawek: {exc}"), 8000)
+
+    def _keep_verified(self) -> None:
+        """Sprawdzone strony odkładają się same (core/verified.py): po nagraniu i przy odejściu od utworu."""
+        if self.project and self.piece and self.settings.get("learn", True):
+            keep_verified(self.project)
 
     def approve_and_next(self) -> None:
         """„Ten takt jest dobry” i od razu następny z wątpliwościami."""
@@ -1223,6 +1280,7 @@ class MainWindow(QMainWindow):
         proj.outputs = [Path(p).name for p in rep["files"].values() if p]
         proj.status = "wygenerowany"
         proj.save()
+        self._keep_verified()
         self._show_results(rep)
         self.statusBar().showMessage(tr("Nagrania i nuty są gotowe."), 8000)
 
@@ -1308,22 +1366,108 @@ class MainWindow(QMainWindow):
     # ------------------------------------------------------------------ projekty
     def open_project(self, folder: str | Path) -> None:
         try:
-            proj = load_project(folder)
-            foreign = proj.quarantine_foreign_piece()
+            proj, piece = self._load(folder)
         except Exception as exc:  # noqa: BLE001
             QMessageBox.warning(self, tr("Utwór"), tr(str(exc)))
             return
-        self._switch_project(proj)
+        self._show_project(proj, piece)
+        if piece is None and QMessageBox.question(self, tr("Utwór"), tr(
+                "Te nuty nie są jeszcze odczytane. Odczytać teraz?")) == QMessageBox.Yes:
+            self._import(proj)
+
+    def _load(self, folder: str | Path) -> tuple[Project, dict | None]:
+        proj = load_project(folder)
+        foreign = proj.quarantine_foreign_piece()
         if foreign:
             log.warning("Projekt %s zawierał nuty innego utworu – odłożono do %s", proj.dir, foreign.name)
-        if proj.has_piece():
-            self.piece = proj.load_piece()
+        return proj, proj.load_piece() if proj.has_piece() and not proj.unfinished() else None
+
+    def _show_project(self, proj: Project, piece: dict | None) -> None:
+        self._switch_project(proj)
+        if piece is not None:
+            self.piece = piece
             self._show_piece()
             self.go(1)
-        else:
-            if QMessageBox.question(self, tr("Utwór"), tr("Te nuty nie są jeszcze odczytane. Odczytać teraz?")) \
-                    == QMessageBox.Yes:
-                self._import(proj)
+
+    # ------------------------------------------------------------------ powrót po nagłym wyłączeniu
+    def start_session(self, come_back: bool = True) -> None:
+        """Od tej chwili program pamięta, co jest otwarte. Jeśli poprzednio nie został zamknięty zwykłą drogą, wraca do pracy."""
+        self.session = Session()
+        before = self.session.previous if come_back else None
+        if before:
+            log.info("Poprzednia praca została przerwana: %s, krok %s, w toku: %s", before.get("folder"), before.get("step"),
+                     before.get("doing") or "nic")
+            try:
+                self._come_back(before)
+            except Exception:  # noqa: BLE001 – powrót jest wygodą; utwory i tak są na liście „Moje utwory”
+                log.warning("Nie udało się wrócić do przerwanej pracy", exc_info=True)
+        self._save_state()
+        QTimer.singleShot(60_000, self._settled)
+
+    def _settled(self) -> None:
+        if self.runner.busy():                   # to może być praca, przy której program się wyłącza
+            QTimer.singleShot(60_000, self._settled)
+        elif self.session:
+            self.session.settled()
+            self._save_state()
+
+    def _now_doing(self, what: str) -> None:
+        self._doing = what
+        self._save_state()
+
+    def _remember(self, *_a) -> None:
+        if self.session:
+            self._state_timer.start()
+
+    def _save_state(self) -> None:
+        if not self.session:
+            return
+        self._state_timer.stop()
+        self.session.save({
+            "folder": str(self.project.dir) if self.project else None, "step": self.stack.currentIndex(),
+            "selected": list(self.score.sel) if self.piece and self.score.sel else None, "doing": self._doing,
+            "files": [asdict(f) for f in self.drop.files], "title": self.title_edit.text(), "voice": self.voice_pick.value(),
+            "custom_folder": self.custom_folder, "queue": [dict(it) for it in self.queue]})
+
+    def _come_back(self, old: dict) -> None:
+        sudden = tr("Program poprzednio wyłączył się nagle.") + " "
+        files = [f for f in old.get("files") or [] if Path(f["path"]).exists()]
+        self.drop.files = [InputFile(**{**f, "crop": tuple(f["crop"]) if f.get("crop") else None}) for f in files]
+        self.drop._rebuild()
+        self.title_edit.setText(old.get("title") or "")
+        self.voice_pick.setValue(old.get("voice") or self.voice_pick.value())
+        self.custom_folder = old.get("custom_folder")
+        self._files_changed()
+        self.queue = old.get("queue") or []
+        for it in self.queue:
+            if it.get("status") == "w toku":
+                it["status"] = "czeka"
+        if files:
+            self.statusBar().showMessage(sudden + tr("Dodane strony czekają na odczyt."), 20000)
+        proj = piece = None
+        if old.get("folder"):
+            try:
+                proj, piece = self._load(old["folder"])
+            except (OSError, ValueError):        # folder został w tym czasie usunięty albo przeniesiony
+                log.warning("Nie da się otworzyć %s", old["folder"], exc_info=True)
+        if proj:
+            self._show_project(proj, piece)
+        if piece is not None:
+            mi, ei = old.get("selected") or (0, 0)
+            if 0 <= mi < len(piece["measures"]) and 0 <= ei < max(1, len(piece["measures"][mi]["events"])):
+                self.score.select(mi, ei)
+            self.go(2 if old.get("step") == 2 else 1)
+            self.statusBar().showMessage(sudden + tr("Wszystko jest na swoim miejscu."), 20000)
+            self._learn_message(sudden + tr("Wracasz do tego samego utworu. Poprawki są zapisane."), False)
+        if old.get("doing") == "lista" and self.queue:
+            self.go(4)
+            self.queue_run()
+            self.statusBar().showMessage(sudden + tr("Przygotowuję dalej utwory z listy."), 20000)
+        elif old.get("doing") == "odczyt" and proj and piece is None:
+            self._import(proj)
+            self.statusBar().showMessage(sudden + tr("Czytam dalej od strony, na której przerwał."), 20000)
+        elif old.get("step") in (3, 4):
+            self.go(old["step"])
 
     # ------------------------------------------------------------------ hybryda (E5)
     def open_hybrid(self) -> None:
@@ -1401,6 +1545,8 @@ class MainWindow(QMainWindow):
         new = MainWindow()
         app.main_window = new                    # Qt nie trzyma okna przy życiu
         new._take_over(self)
+        new.session, self.session = self.session, None
+        new._save_state()
         self.project = self.piece = None
         self.setAttribute(Qt.WA_DeleteOnClose)
         self.close()
@@ -1482,13 +1628,33 @@ class MainWindow(QMainWindow):
                                 "Plik możesz przekazać osobie, która pomaga przy programie."))
         reveal(out)
 
+    def windows_ending(self, *_a) -> None:
+        """Windows się zamyka (także sam, po aktualizacji). Bez pytań, a po ponownym włączeniu wróć w to samo miejsce."""
+        self._autosave()
+        self._save_state()
+        self._ending = True
+        QTimer.singleShot(60_000, self._not_ending)          # wyłączanie mogło zostać odwołane
+
+    def _not_ending(self) -> None:
+        self._ending = False
+
     def closeEvent(self, e):
-        if self.runner.busy():
+        if self.runner.busy() and self._ending:
+            self.runner.cancel()
+        elif self.runner.busy():
             if QMessageBox.question(self, tr("Zamykanie"), tr("Program jeszcze pracuje. Przerwać i zamknąć?")) != QMessageBox.Yes:
                 e.ignore()
                 return
             self.runner.cancel()
         self._autosave()
+        self._keep_verified()
+        if self.session:
+            self._state_timer.stop()
+            self.session.close(keep=self._ending)
+            self.session = None
+            if not self._ending:
+                for it in self.queue:
+                    _forget(it)
         self.player.shutdown()
         self.runner.shutdown()
         super().closeEvent(e)

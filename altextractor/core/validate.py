@@ -13,6 +13,7 @@ from .model import Ev, iter_measures, midi_to_pitch, parse_events, pitch_to_midi
 
 RANGES = {"S": (60, 81), "A": (55, 76), "T": (48, 69), "B": (40, 62)}   # p. 2D: alt zwykle G3–E5
 LOW = "low"
+DOUBT = "Odczyt: program nie był pewny tego taktu – sprawdź"      # wahanie czytnika, bez wskazania błędu
 
 
 def _flag(meas: dict, text: str, level: str = LOW) -> None:
@@ -194,11 +195,11 @@ def adopt_clean(piece: dict, other: dict, alignment: list[tuple[int, int | None]
     a, b = list(iter_measures(piece)), list(iter_measures(other))
     n = 0
     for i, j in alignment:
-        if j is None or not is_broken(a[i].meas) or b[j].meas.get("flags") or a[i].time != b[j].time or \
+        if j is None or not is_broken(a[i].meas) or set(b[j].meas.get("flags") or []) - {DOUBT} or a[i].time != b[j].time or \
                 b[j].meas.get("partial") or _length(b[j].events, time_to_quarters(b[j].time)) != time_to_quarters(b[j].time):
             continue
         meas = a[i].meas
-        for key in ("events", "cues", "note"):
+        for key in ("events", "cues", "note", "doubt"):
             meas.pop(key, None)
             if key in b[j].meas:
                 meas[key] = b[j].meas[key]

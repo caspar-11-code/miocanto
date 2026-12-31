@@ -21,6 +21,10 @@ TOOLS = """# Third-party components / Składniki innych autorów
 The program starts the tools below as separate programs. They keep their own licences, which this program does not change.
 Program uruchamia poniższe narzędzia jako osobne programy. Mają własne licencje i nic w nich nie zmieniono.
 
+homr is started through `altextractor/omr/reader/homr_reader.py`, a small file of ours that works inside homr. That one file is
+licensed under AGPL-3.0, like homr. It is included as source code. / homr uruchamia nasz mały plik `homr_reader.py`, który działa
+wewnątrz homr. Tylko ten plik jest na licencji AGPL-3.0, tak jak homr. Jest dołączony jako kod źródłowy.
+
 | Component | Version | Licence | Source code |
 |---|---|---|---|
 | LilyPond | 2.26.0 | GPL-3.0-or-later (texts in `tools/lilypond/licenses`) | https://gitlab.com/lilypond/lilypond/-/tree/v2.26.0 |

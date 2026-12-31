@@ -17,7 +17,6 @@ Rozszerzenia względem przykładu z p. 4d (wszystkie opcjonalne):
 from __future__ import annotations
 
 import copy
-import json
 import re
 import unicodedata
 from dataclasses import dataclass, field
@@ -26,6 +25,7 @@ from pathlib import Path
 from typing import Any, Iterator
 
 from .i18n import language, tr
+from .safe_file import read_json, write_json
 
 VOICES = {"S": "sopran", "A": "alt", "T": "tenor", "B": "bas"}
 VOICE_NAMES_PL = {"S": "Sopran", "A": "Alt", "T": "Tenor", "B": "Bas"}
@@ -436,14 +436,11 @@ def file_word(key: str) -> str:
 
 
 def load_piece(path: str | Path) -> dict:
-    with open(path, encoding="utf-8") as f:
-        return json.load(f)
+    return read_json(path)
 
 
-def save_piece(piece: dict, path: str | Path) -> None:
-    Path(path).parent.mkdir(parents=True, exist_ok=True)
-    with open(path, "w", encoding="utf-8") as f:
-        json.dump(piece, f, ensure_ascii=False, indent=1)
+def save_piece(piece: dict, path: str | Path, keep: bool = False) -> None:
+    write_json(path, piece, keep)
 
 
 def clone(piece: dict) -> dict:

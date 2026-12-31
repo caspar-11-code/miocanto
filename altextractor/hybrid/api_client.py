@@ -24,8 +24,13 @@ KEYRING_USER = "anthropic_api_key"
 
 # cennik Anthropic (USD za 1 mln tokenów: wejście, wyjście), stan 2026-12-26 – aktualne ceny: anthropic.com/pricing
 MODELS = {
-    "claude-opus-5-6": ("Claude Opus 5.6 – najdokładniejszy (zalecany)", 4.0, 20.0),
-    "claude-sonnet-5-6": ("Claude Sonnet 5.6 – tańszy, nieco mniej dokładny", 2.0, 10.0),
+    "claude-opus-5-6": ("Claude Opus 5.6 – trudne kartki i rękopisy (zalecany)", 4.0, 20.0),
+    "claude-sonnet-5-6": ("Claude Sonnet 5.6 – wyraźny druk, o połowę tańszy", 2.0, 10.0),
+}
+MODEL_HINTS = {                                 # zdanie pod listą: do czego który wybrać
+    "claude-opus-5-6": "Wybierz go, gdy nuty są pisane ręcznie, kserówka jest słaba albo na stronie jest dużo głosów. "
+                       "Kosztuje dwa razy tyle co Sonnet.",
+    "claude-sonnet-5-6": "Wystarczy, gdy druk jest wyraźny, a utwór prosty. Zaznaczone takty sprawdź uważniej.",
 }
 DEFAULT_MODEL = "claude-opus-5-6"
 CACHE_READ = 0.05                               # odczyt z pamięci podręcznej: część ceny wejścia

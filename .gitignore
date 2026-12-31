@@ -17,6 +17,9 @@
 !/README.pl.md
 !/LICENSE.txt
 !/LICENSE_pl.txt
+!/licenses/
+/licenses/*
+!/licenses/THIRD_PARTY.md
 
 __pycache__/
 *.pyc

@@ -17,6 +17,7 @@ from ..hybrid import api_client
 from ..hybrid.json_import import JSONImportError, check, extract_json, finalize, merge_fix, normalize
 from ..hybrid.overlay import CLAUDE, OTHERS, build_images
 from ..hybrid.prompt_builder import build_prompt, continue_prompt, correction_prompt, default_prompt, tips_chat
+from .widgets.choice_hint import with_hint
 from .worker import Runner, Task
 
 # asystent → (nazwa, strona czatu, limity obrazów); „other” = dowolny inny, który przyjmuje obrazy
@@ -29,7 +30,12 @@ ASSISTANTS = {
 
 
 def efforts() -> dict[str, str]:
-    return {"medium": tr("średni (szybciej, taniej)"), "high": tr("wysoki (zalecany)"), "xhigh": tr("bardzo wysoki (wolniej)")}
+    return {"medium": tr("średnia – wyraźne nuty, szybciej i taniej"), "high": tr("wysoka – większość kartek (zalecana)"),
+            "xhigh": tr("bardzo wysoka – gdy wysoka się myli, wolniej i drożej")}
+
+
+def model_hints() -> dict[str, str]:
+    return {k: tr(v) for k, v in api_client.MODEL_HINTS.items()}
 
 
 def _muted(text: str) -> QLabel:
@@ -161,8 +167,8 @@ class HybridDialog(QDialog):
         v = QVBoxLayout(w)
         f = QFormLayout()
         self.model = QComboBox()
-        for k, (label, pin, pout) in api_client.MODELS.items():
-            self.model.addItem(tr(f"{label}  ({pin:g}/{pout:g} USD za 1 mln tokenów)"), k)
+        for k, (label, _pin, _pout) in api_client.MODELS.items():
+            self.model.addItem(tr(label), k)
         self.model.setCurrentIndex(max(0, self.model.findData(api_client.current_model(self.settings.get("claude_model")))))
         self.model.currentIndexChanged.connect(self._update_cost)
         self.key_lbl = QLabel("")
@@ -171,7 +177,7 @@ class HybridDialog(QDialog):
         b_key = QPushButton(tr("Ustaw klucz…"))
         b_key.clicked.connect(self._set_key)
         key_row.addWidget(b_key)
-        f.addRow(tr("Model:"), self.model)
+        f.addRow(tr("Model:"), with_hint(self.model, model_hints()))
         f.addRow(tr("Klucz API:"), key_row)
         v.addLayout(f)
         self.cost_lbl = QLabel("")
@@ -369,7 +375,7 @@ class HybridDialog(QDialog):
         if QMessageBox.question(
                 self, tr("Wysłać do Claude?"),
                 tr(f"Do Anthropic zostanie wysłanych {len(self.images)} obrazów nut i polecenie "
-                f"(model: {api_client.MODELS[est.model][0]}).\n\nSzacowany koszt: {est.text()} – "
+                f"(model: {api_client.MODELS[est.model][0].split(' – ')[0]}).\n\nSzacowany koszt: {est.text()} – "
                 "naliczany na Twoim koncie API.\n\nWysłać?")) != QMessageBox.Yes:
             return
         st = dict(self.settings)
@@ -424,7 +430,7 @@ def claude_settings_tab(settings: dict):
     mode.addItem(tr("automatycznie: Claude, płatny klucz"), "api")
     mode.setCurrentIndex(max(0, mode.findData(settings.get("hybrid_mode", "chat"))))
     model = QComboBox()
-    for k, (label, pin, pout) in api_client.MODELS.items():
+    for k, (label, _pin, _pout) in api_client.MODELS.items():
         model.addItem(tr(label), k)
     model.setCurrentIndex(max(0, model.findData(api_client.current_model(settings.get("claude_model")))))
     effort = QComboBox()
@@ -456,16 +462,19 @@ def claude_settings_tab(settings: dict):
     kr.addWidget(b_save)
     kr.addWidget(b_del)
     f.addRow(tr("Sposób:"), mode)
-    f.addRow(tr("Model (płatny):"), model)
-    f.addRow(tr("Staranność (płatny):"), effort)
+    f.addRow(tr("Model (płatny klucz):"), with_hint(model, model_hints()))
+    f.addRow(tr("Staranność (płatny klucz):"), effort)
     f.addRow(tr("Rundy automatycznych poprawek:"), rounds)
     f.addRow(tr("Klucz API:"), key_lbl)
     f.addRow("", kr)
     v.addLayout(f)
     v.addWidget(_muted(tr("Klucz trafia do Menedżera poświadczeń Windows (nie do pliku ustawień). Klucz API jest płatny "
                        "za użycie, osobno od konta claude.ai – utworzysz go na console.anthropic.com.")))
-    v.addWidget(QLabel(tr("Polecenie dla asystenta (pola: <TYTUŁ>, <N>, <GŁOS>, <OPIS>; opis formatu odpowiedzi jest dodawany "
-                       "automatycznie):")))
+    fields = QLabel(tr("Polecenie dla asystenta (pola: <TYTUŁ>, <N>, <GŁOS>, <OPIS>; opis formatu odpowiedzi jest dodawany "
+                       "automatycznie):"))
+    fields.setTextFormat(Qt.PlainText)          # „<TITLE>” po angielsku to dla Qt znacznik HTML i ucina resztę zdania
+    fields.setWordWrap(True)
+    v.addWidget(fields)
     prompt = QPlainTextEdit(settings.get("claude_prompt") or default_prompt())
     v.addWidget(prompt, 1)
     b_def = QPushButton(tr("Przywróć domyślne polecenie"))

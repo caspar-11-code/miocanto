@@ -14,6 +14,7 @@ import numpy as np
 
 from .preprocess import binarize, imread
 from .repeats import _shift
+from .rhythm_fix import add_note
 from .staves import Staff, analyze_page
 
 STEPS = "CDEFGAB"
@@ -134,18 +135,23 @@ def _set_alter(note: str, alter: int) -> str:
     return note if not alter else re.sub(r"(</step>)", rf"\1<alter>{alter}</alter>", note, count=1)
 
 
-def flag_score(score, changes: list[dict]) -> int:
-    """Oznacz takty (przed regroup), w których usunięto znak – flaga trafia do głosu przez editorial.altxFix."""
-    from music21 import stream
-    by_part: dict[int, list] = {}
-    parts = list(score.parts)
-    # jedna partia na dwóch pięcioliniach to w music21 dwie „PartStaff” o identyfikatorach P1-Staff1, P1-Staff2
+def parts_by_xml(score) -> dict[int, list]:
+    """Numer części w MusicXML → pięciolinie w music21. Jedna partia na dwóch pięcioliniach to w music21 dwie „PartStaff”
+    o identyfikatorach P1-Staff1, P1-Staff2."""
+    out: dict[int, list] = {}
     order: list[str] = []
-    for p in parts:
+    for p in score.parts:
         root = re.sub(r"-Staff\d+$", "", str(p.id))
         if root not in order:
             order.append(root)
-        by_part.setdefault(order.index(root), []).append(p)
+        out.setdefault(order.index(root), []).append(p)
+    return out
+
+
+def flag_score(score, changes: list[dict]) -> int:
+    """Oznacz takty (przed regroup), w których usunięto znak – flaga trafia do głosu przez editorial.altxFix."""
+    from music21 import stream
+    by_part = parts_by_xml(score)
     n = 0
     for c in changes:
         group = by_part.get(c["part"]) or []
@@ -157,8 +163,6 @@ def flag_score(score, changes: list[dict]) -> int:
             m = ms[c["measure"]]
             note = f"Odczyt: {NAMES.get(c['sign'], 'znak')} przy {c['step'].lower()} niewidoczny na zdjęciu"
             tail = " – odczytano bez niego, sprawdź" if c["changed"] else " – sprawdź wysokość nuty"
-            old = m.editorial.get("altxFix")
-            txt = note + tail
-            m.editorial.altxFix = f"{old}; {txt}" if old and txt not in old else txt
+            add_note(m, note + tail)
             n += 1
     return n

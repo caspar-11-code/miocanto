@@ -17,6 +17,7 @@ partii do druku.
 - Czyta łuki, powtórki i volty, a nagranie gra je we właściwej kolejności.
 - Oznacza takty, które wyglądają na źle odczytane, i pokazuje je obok zdjęcia.
 - Pozwala poprawić nuty, łuki, słowa, klucz i tonację przyciskami pod nutami. Każdą zmianę można cofnąć.
+- Zapisuje pracę na bieżąco. Po zaniku prądu albo nagłym wyłączeniu wracasz do tego samego utworu i taktu.
 - Ma siedem brzmień: pianino, fortepian, organy, flet, skrzypce i dwa brzmienia chóru.
 - Robi film na telefon: nuty Twojego głosu i nagranie w jednym pliku, z podświetloną śpiewaną nutą. Wyślij go sobie
   w Telegramie albo WhatsAppie i odtwórz prosto z rozmowy.

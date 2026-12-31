@@ -16,6 +16,7 @@ from pathlib import Path
 from typing import Callable
 
 from ..core.paths import ascii_temp_dir, tools_dir
+from ..core.safe_file import copy
 
 NO_WINDOW = 0x08000000 if sys.platform == "win32" else 0
 
@@ -47,6 +48,7 @@ class OMRResult:
 class OMREngine:
     name = "base"
     label = "?"
+    hint = ""                    # do czego najlepiej się nadaje (zdanie pod listą w ustawieniach)
 
     def available(self) -> bool:
         raise NotImplementedError
@@ -84,6 +86,7 @@ class OMREngine:
 
 
 STARTED = re.compile(r"Processing ")      # homr zaczął czytać obraz
+READER = Path(__file__).resolve().parent / "reader" / "homr_reader.py"      # uruchamia homr i zapisuje jego wahania
 
 
 def bundled_python() -> Path | None:
@@ -96,7 +99,9 @@ def _cuda_env(device: str) -> dict:
 
 
 class HomrEngine(OMREngine):
-    name, label = "homr", "homr (sieci neuronowe, zdjęcia z telefonu)"
+    name, label = "homr", "homr – zdjęcia z telefonu, kserówki, skany i PDF"
+    hint = ("Dobra do prawie wszystkiego, także gdy na jednej pięciolinii są dwa głosy. "
+            "Pismo odręczne czyta słabo: wtedy lepiej poprosić asystenta AI.")
 
     def packages(self) -> Path:
         return tools_dir() / "omr" / "homr" / "Lib" / "site-packages"
@@ -107,7 +112,8 @@ class HomrEngine(OMREngine):
     def command(self) -> tuple[list, dict]:
         """homr.exe i python.exe ze środowiska homr mają na stałe wpisany folder, w którym powstały. Uruchamiamy więc
         Pythona z tools\\python i sami wskazujemy biblioteki: program można przenieść albo skopiować w inne miejsce."""
-        return ([bundled_python(), "-s", "-c", "from homr.main import main; main()"],
+        start = [READER] if READER.exists() else ["-c", "from homr.main import main; main()"]
+        return ([bundled_python(), "-s", *start],
                 {"PYTHONPATH": str(self.packages()), "PYTHONUTF8": "1"})
 
     def recognize(self, image, out_dir, device="auto", cancelled=None):
@@ -123,7 +129,10 @@ class HomrEngine(OMREngine):
         mx = work / "page.musicxml"
         if code == 0 and mx.exists():
             dst = out_dir / f"{Path(image).stem}.homr.musicxml"
-            shutil.copyfile(mx, dst)
+            dst.with_suffix(".json").unlink(missing_ok=True)      # opis z poprzedniego odczytu nie pasuje do nowego
+            if mx.with_suffix(".json").exists():
+                copy(mx.with_suffix(".json"), dst.with_suffix(".json"))
+            copy(mx, dst)                    # na końcu: nuty na dysku znaczą, że strona jest gotowa
             res.musicxml, res.ok = [dst], True
         else:
             res.error = f"homr zakończył się kodem {code}"
@@ -133,7 +142,8 @@ class HomrEngine(OMREngine):
 
 
 class OemerEngine(OMREngine):
-    name, label = "oemer", "oemer (deep learning)"
+    name, label = "oemer", "oemer – sama melodia albo nuty na pianino"
+    hint = "Tylko do nut na jednej albo dwóch pięcioliniach. Nut na chór nie przeczyta, a jedna strona trwa około 5 minut."
 
     def exe(self) -> Path:
         return tools_dir() / "omr" / "oemer" / "Scripts" / "oemer.exe"
@@ -153,7 +163,7 @@ class OemerEngine(OMREngine):
         mx = next(iter(work.glob("*.musicxml")), None)
         if code == 0 and mx is not None:
             dst = out_dir / f"{Path(image).stem}.oemer.musicxml"
-            shutil.copyfile(mx, dst)
+            copy(mx, dst)
             res.musicxml, res.ok = [dst], True
         elif "track_nums" in log:
             res.error = "oemer obsługuje tylko 1–2 pięciolinie w systemie (układ fortepianowy) – wybierz homr"
@@ -165,7 +175,9 @@ class OemerEngine(OMREngine):
 
 
 class AudiverisEngine(OMREngine):
-    name, label = "audiveris", "Audiveris (klasyczny, czyste druki i skany)"
+    name, label = "audiveris", "Audiveris – tylko bardzo czysty druk"
+    hint = ("Do równych skanów i plików PDF z programu do nut. "
+            "Nuty na chór czyta gorzej niż homr, a zdjęć z telefonu prawie wcale.")
 
     def exe(self) -> Path:
         return tools_dir() / "audiveris" / "Audiveris.exe"
@@ -185,10 +197,10 @@ class AudiverisEngine(OMREngine):
         res = OMRResult(self.name, seconds=time.time() - t, log=log)
         found = sorted(work.rglob("*.mxl")) + sorted(work.rglob("*.musicxml"))
         if found:
-            for k, f in enumerate(found):
+            for k, f in reversed(list(enumerate(found))):         # plik główny na końcu: znaczy, że są już wszystkie
                 dst = out_dir / f"{Path(image).stem}.audiveris{'' if k == 0 else k}{f.suffix}"
-                shutil.copyfile(f, dst)
-                res.musicxml.append(dst)
+                copy(f, dst)
+                res.musicxml.insert(0, dst)
             res.ok = True
         else:
             res.error = f"Audiveris nie wyeksportował MusicXML (kod {code})"
